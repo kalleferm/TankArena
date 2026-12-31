@@ -880,6 +880,28 @@ void ta_find_data(const char *argv0)
   exit(1);
 }
 
+#ifdef _WIN32
+
+/* A simple random generator (xorshift), 31 bits like random() */
+
+static unsigned random_state = 2463534242u;
+
+long ta_random(void)
+{
+  random_state ^= random_state << 13;
+  random_state ^= random_state >> 17;
+  random_state ^= random_state << 5;
+
+  return((long)(random_state >> 1));
+}
+
+void ta_srandom(unsigned seed)
+{
+  random_state = seed != 0? seed:2463534242u;
+}
+
+#else
+
 char *strupr(char *s)
 {
   char *p;
@@ -889,6 +911,8 @@ char *strupr(char *s)
 
   return(s);
 }
+
+#endif
 
 void gotoxy(int x, int y)
 {

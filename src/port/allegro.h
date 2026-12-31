@@ -88,7 +88,17 @@ int ta_file_exists(const char *fn);
 
 #define stricmp 		strcasecmp
 #define strnicmp		strncasecmp
+
+/* Windows has strupr, but no random and srandom */
+
+#ifdef _WIN32
+long ta_random(void);
+void ta_srandom(unsigned seed);
+#define random()		ta_random()
+#define srandom(x)		ta_srandom(x)
+#else
 char *strupr(char *s);
+#endif
 
 void rest(int ms);
 void vsync(void);

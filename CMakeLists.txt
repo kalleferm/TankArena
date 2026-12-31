@@ -30,6 +30,14 @@ add_executable(tank ${TANK_SOURCES})
 target_include_directories(tank PRIVATE src/include src/port src/port/compat)
 target_link_libraries(tank PRIVATE SDL3::SDL3 m)
 
+# The phone controller uses the network. Build with MinGW-w64 on Windows,
+# the code is written for gcc and clang.
+
+if(WIN32)
+  target_link_libraries(tank PRIVATE ws2_32 iphlpapi)
+  target_link_options(tank PRIVATE -static-libgcc)
+endif()
+
 # The game was written for a compiler where char is signed.
 
 target_compile_options(tank PRIVATE -fsigned-char -fno-strict-aliasing -fwrapv

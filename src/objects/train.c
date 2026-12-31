@@ -11,7 +11,7 @@
 #define wagon_distance 	31
 #define max_speed 	50
 
-unsigned char *train[num_wagons+1][5];
+extern unsigned char *train[num_wagons+1][5];
 
 int smoke[]={0,-11};
 

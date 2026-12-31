@@ -1,0 +1,55 @@
+# Builds the game for Windows with MinGW-w64 (MSYS2) and makes a zip with
+# everything that is needed to play: the program, SDL3.dll and the data.
+
+name: Windows build
+
+on:
+  push:
+    branches: [sdl3-port]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-sdl3
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Collect the files
+        run: |
+          mkdir -p package/TankArena
+          cp build/tank.exe package/TankArena/
+
+          # SDL3.dll and whatever else of MinGW the program needs
+          ldd build/tank.exe | grep -i '/ucrt64/' | awk '{print $3}' | sort -u | while read dll; do
+            cp "$dll" package/TankArena/
+          done
+
+          cp -r DATA MAPS FLI package/TankArena/
+          cp README.md readme.txt LICENSE.txt cheat.txt package/TankArena/
+          ls -la package/TankArena
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TankArena-windows
+          path: package

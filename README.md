@@ -21,8 +21,25 @@ build/tank
 The game looks for its `DATA`, `MAPS` and `FLI` directories in the directory it is started
 from and in the directories above the program. `TANKARENA_DIR` can point to them as well.
 
-So far this has only been built and played on macOS. The code uses SDL3 and POSIX calls
-only, so Linux should be close, Windows needs work on the file and network parts.
+So far this has only been played on macOS. The code uses SDL3 and POSIX calls only, so
+Linux should be close.
+
+### Windows
+
+Every push is built for Windows by GitHub Actions. Open the latest run of
+[Windows build](../../actions/workflows/windows.yml) and download `TankArena-windows`:
+a zip with `tank.exe`, `SDL3.dll` and the data. Unpack it and start `tank.exe`.
+
+To build it yourself, use MinGW-w64 from [MSYS2](https://www.msys2.org) (the code is written
+for gcc and clang, not for the Microsoft compiler). In the UCRT64 shell:
+
+```
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-sdl3
+cmake -S . -B build -G Ninja
+cmake --build build
+```
+
+The Windows version compiles and links, but nobody has played it yet.
 
 ## Playing
 

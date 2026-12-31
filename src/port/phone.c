@@ -21,14 +21,7 @@
 
 #include <tank.h>
 
-#include <errno.h>
-#include <fcntl.h>
-#include <ifaddrs.h>
-#include <net/if.h>
-#include <netinet/in.h>
-#include <netinet/tcp.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
+#include "net.h"
 
 void ta_store_key(unsigned k);
 
@@ -140,34 +133,8 @@ static void base64(const unsigned char *in, int len, char *out)
 
 /****************************** CLIENTS ************************************/
 
-static double now(void)
-{
-  struct timespec t;
-
-  clock_gettime(CLOCK_MONOTONIC, &t);
-
-  return(t.tv_sec + t.tv_nsec / 1e9);
-}
-
-static void send_all(int fd, const char *data, size_t len)
-{
-  ssize_t n;
-  int tries = 0;
-
-  while (len > 0 && tries < 200)
-  {
-    n = send(fd, data, len, 0);
-
-    if (n > 0)
-      data += n, len -= n;
-    else if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
-    {
-      tries++;
-      usleep(1000);
-    }
-    else break;
-  }
-}
+#define now()				net_time()
+#define send_all(fd, data, len) 	net_send(fd, data, (int)(len))
 
 static void release_keys(clienttype *c)
 {
@@ -178,7 +145,7 @@ static void release_keys(clienttype *c)
 static void close_client(clienttype *c)
 {
   release_keys(c);
-  close(c->fd);
+  net_close(c->fd);
   c->fd = -1;
 }
 
@@ -414,7 +381,7 @@ static void websocket_frames(clienttype *c)
 
 static void read_client(clienttype *c)
 {
-  ssize_t n;
+  int n;
 
   for (;;)
   {
@@ -424,15 +391,15 @@ static void read_client(clienttype *c)
       return;
     }
 
-    n = recv(c->fd, c->buf + c->len, BUFFER_SIZE - 1 - c->len, 0);
+    n = net_recv(c->fd, c->buf + c->len, BUFFER_SIZE - 1 - c->len);
 
-    if (n == 0 || (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
+    if (n < 0)
     {
       close_client(c);
       return;
     }
 
-    if (n < 0)
+    if (n == 0)
       return;
 
     c->last = now();
@@ -451,80 +418,26 @@ static void read_client(clienttype *c)
 
 /****************************** SERVER *************************************/
 
-static void no_blocking(int fd)
-{
-  int one = 1;
-
-  fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
-  setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
-
-#ifdef SO_NOSIGPIPE
-  setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
-#endif
-}
-
-/* The address of this computer on the local network */
-
-static void find_address(void)
-{
-  struct ifaddrs *list, *a;
-  char ip[32] = "";
-
-  if (getifaddrs(&list) == 0)
-  {
-    for (a = list; a != NULL; a = a->ifa_next)
-      if (a->ifa_addr != NULL && a->ifa_addr->sa_family == AF_INET &&
-	  (a->ifa_flags & IFF_UP) && !(a->ifa_flags & IFF_LOOPBACK))
-      {
-	/* Take the first one, but prefer a 192.168 or 10 address */
-
-	const char *s = inet_ntoa(((struct sockaddr_in *)a->ifa_addr)->sin_addr);
-
-	if (ip[0] == 0 || strncmp(s, "192.168.", 8) == 0 || strncmp(s, "10.", 3) == 0)
-	  snprintf(ip, sizeof(ip), "%s", s);
-      }
-
-    freeifaddrs(list);
-  }
-
-  snprintf(address, sizeof(address), "%s:%d", ip[0] == 0? "localhost":ip, port);
-}
-
 void ta_phone_start(void)
 {
-  struct sockaddr_in addr;
-  int one = 1, i;
+  char ip[32];
+  int i;
 
   for (i = 0; i < MAX_CLIENTS; i++)
     client[i].fd = -1;
 
-  server = socket(AF_INET, SOCK_STREAM, 0);
-  if (server < 0) return;
+  server = net_listen(FIRST_PORT, 10, &port);
 
-  setsockopt(server, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
-
-  for (port = FIRST_PORT; port < FIRST_PORT + 10; port++)
+  if (server < 0)
   {
-    memset(&addr, 0, sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
-    addr.sin_port = htons(port);
-
-    if (bind(server, (struct sockaddr *)&addr, sizeof(addr)) == 0 && listen(server, 32) == 0)
-    {
-      no_blocking(server);
-      find_address();
-
-      printf("Phone controller: open http://%s on a phone that is on the same network.\n\n", address);
-
-      return;
-    }
+    printf("Phone controller: unable to listen on the network.\n\n");
+    return;
   }
 
-  printf("Phone controller: unable to listen on the network.\n\n");
+  net_address(ip, sizeof(ip));
+  snprintf(address, sizeof(address), "%s:%d", ip[0] == 0? "localhost":ip, port);
 
-  close(server);
-  server = -1;
+  printf("Phone controller: open http://%s on a phone that is on the same network.\n\n", address);
 }
 
 /* The address to open on the phone, NULL when the phone controller is
@@ -593,7 +506,7 @@ void ta_phone_poll(void)
     if (client[i].fd >= 0 && now() - client[i].last > (client[i].websocket? SILENT_TIME:REQUEST_TIME))
       close_client(&client[i]);
 
-  while ((fd = accept(server, NULL, NULL)) >= 0)
+  while ((fd = net_accept(server)) >= 0)
   {
     for (i = 0; i < MAX_CLIENTS && client[i].fd >= 0; i++);
 
@@ -617,11 +530,9 @@ void ta_phone_poll(void)
 
     if (i == MAX_CLIENTS)
     {
-      close(fd);
+      net_close(fd);
       continue;
     }
-
-    no_blocking(fd);
 
     memset(&client[i], 0, sizeof(clienttype));
     client[i].fd = fd;
