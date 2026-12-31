@@ -1,0 +1,92 @@
+# Tank Arena
+
+Tank Arena is a split screen tank game for DOS from 1997, made by 3.14 Software:
+programming by Jorrit Rouwe, graphics by Dennis Medema, music by Janne Leinonen.
+Jorrit Rouwe published the source in [jrouwe/TankArena](https://github.com/jrouwe/TankArena).
+
+This branch (`sdl3-port`) makes the game run on current systems with SDL3. The original
+description of the game is in [readme.txt](readme.txt), the original code is on `master`.
+
+## Build and run
+
+You need a C compiler, CMake and SDL3. On macOS with Homebrew:
+
+```
+brew install cmake sdl3
+cmake -S . -B build
+cmake --build build
+build/tank
+```
+
+The game looks for its `DATA`, `MAPS` and `FLI` directories in the directory it is started
+from and in the directories above the program. `TANKARENA_DIR` can point to them as well.
+
+So far this has only been built and played on macOS. The code uses SDL3 and POSIX calls
+only, so Linux should be close, Windows needs work on the file and network parts.
+
+## Playing
+
+Enter skips the movies, the arrow keys and Enter work the menus, Esc goes back.
+For a first game take "Start new game", "One player VS Computer mode" and the mission
+code `BEGIN1`.
+
+| | Player 1 | Player 2 and the one player game |
+|---|---|---|
+| Drive | `K` `,` `M` `.` | arrow keys |
+| Fire | `Z` | right Shift |
+| Aim the turret | `X` `C` | `[` `]` |
+| Select weapon | `S` `D` | `;` `'` |
+| Shield | `A` | Enter |
+
+These are positions on the keyboard, on other layouts than US the letters on the keys differ.
+`build/tank -SETUP` changes the keys. In the game: `P` pauses, `-` and `=` change the size of
+the view, F12 switches the radar, Alt+Enter switches full screen.
+
+## Phones as controllers
+
+```
+build/tank -PHONE
+```
+
+The game then listens on the local network and shows an address in the main menu, like
+`http://192.168.1.20:8080`. Open it in the browser of a phone that is on the same network.
+The page has a stick to drive, a stick to aim the turret (tap its centre to fire) and
+buttons for the weapons and the shield. Each phone selects player 1 or player 2 at the top
+of the page; "Menus" lets the phone work the menus of the game.
+
+Everybody on the network who opens the address can press buttons, that is why it is off
+without the option.
+
+## New levels
+
+- `SUPER2` (one player): the supermarket of the last mission with a single shopping cart
+  in it, that has every weapon and fires them at an absurd rate.
+- `SUPER3` (two players versus computer, or one player): that cart is the enemy and comes
+  looking for you, in a supermarket nine times the size of the original.
+
+Enter the name as mission code. The maps are made from `MAPS/SUPER.MAP` by
+`tools/make_super2.py` and `tools/make_super3.py`, the numbers to tune them are at the top
+of those scripts.
+
+## What was changed
+
+- `src/port` replaces Allegro 3 and the DOS parts: screen, keyboard, timer, sound mixer,
+  FLI movies, and a reader for the original Allegro data files.
+- The 386 assembly is rewritten in C. The DOS files are still in the tree, but they are
+  not compiled.
+- `long` became `int`, and objects in map files are converted from and to their 32 bit
+  layout, so all original maps load and maps saved by the editor stay compatible.
+- A few bugs that DOS forgave are fixed: objects that were used after they were removed
+  and reads outside arrays.
+- Player 2 got default keys that exist on a laptop, and the editor opens locked maps.
+
+## Not done yet
+
+- The music. The tunes are MIDI files and SDL has no MIDI player.
+- Joysticks are untested.
+- `THUNDER.FLI` and `VICTORY.FLI` are not in the repository, those movies are skipped.
+- A build for the browser.
+
+## License
+
+GPL-3.0, like the original, see [LICENSE.txt](LICENSE.txt).
