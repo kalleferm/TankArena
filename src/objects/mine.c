@@ -10,7 +10,7 @@ static void write_mine(objectstruct *o)
 }
 
 void blowup_mine(objectstruct *o)
-{ long x=o->x+16, y=o->y+16, i;
+{ int x=o->x+16, y=o->y+16, i;
 
   switch(o->d.mi.type)
   { case LIGHT_MINE:
@@ -31,7 +31,7 @@ static void mwrite_mine(objectstruct *o, objectstruct *ao)
 { b_add_layer(o->x-ssx, o->y-ssy, intern[MINE+o->d.mi.type].ptr);
 }
 
-static void hit_mine(objectstruct *o, long power, long type)
+static void hit_mine(objectstruct *o, int power, int type)
 { o->funct.control=blowup_mine;
 }
 
@@ -39,7 +39,7 @@ static void remove_mine(objectstruct *o)
 { create_effect(o->x, o->y, 2, LEXPLOSION);
 }
 
-void create_mine(long x, long y, long type, long power)
+void create_mine(int x, int y, int type, int power)
 { objectstruct *o;
 
   o=create_object(MINE_TYPE, x, y, 0, 3);

@@ -8,10 +8,10 @@
 #include <go32.h>
 #include <sys/farptr.h>
 
-long _overwrite_text(long x, long y, long color, char *text, long ldt, unsigned char *addr, long res_x, long res_y);
-long _write_text(long x, long y, long color, char *text, long ldt, unsigned char *addr, long res_x, long res_y);
+int _overwrite_text(int x, int y, int color, char *text, int ldt, unsigned char *addr, int res_x, int res_y);
+int _write_text(int x, int y, int color, char *text, int ldt, unsigned char *addr, int res_x, int res_y);
 
-void m13_pixel(long x, long y, long color)
+void m13_pixel(int x, int y, int color)
 { if (x>=0 && x<320 && y>=0 && y<200)
    asm volatile ("
 	pushw %%es
@@ -27,7 +27,7 @@ void m13_pixel(long x, long y, long color)
        : "eax", "ebx", "ecx", "edx", "edi");
 }
 
-void m13_xpixel(long x, long y, long color)
+void m13_xpixel(int x, int y, int color)
 { if (x>=0 && x<320 && y>=0 && y<200)
    asm volatile ("
 	pushw %%es
@@ -43,7 +43,7 @@ void m13_xpixel(long x, long y, long color)
        : "eax", "ebx", "ecx", "edx", "edi");
 }
 
-void m13_bar(long x, long y, long nx, long ny, long color)
+void m13_bar(int x, int y, int nx, int ny, int color)
 { if (nx>0 && ny>0)
    asm volatile ("
 	pushw %%es
@@ -73,7 +73,7 @@ void m13_bar(long x, long y, long nx, long ny, long color)
        : "eax", "ebx", "ecx", "edx", "edi");
 }
 
-void m13_add_bar(long x, long y, long nx, long ny, long color)
+void m13_add_bar(int x, int y, int nx, int ny, int color)
 { if (nx>0 && ny>0)
    asm volatile ("
 	pushw %%es
@@ -105,7 +105,7 @@ void m13_add_bar(long x, long y, long nx, long ny, long color)
        : "eax", "ebx", "ecx", "edx", "edi");
 }
 
-void m13_add_image(long x, long y, long nx, long ny, unsigned char *img)
+void m13_add_image(int x, int y, int nx, int ny, unsigned char *img)
 { if (img!=NULL)
    asm volatile ("
 	pushw %%es
@@ -137,7 +137,7 @@ void m13_add_image(long x, long y, long nx, long ny, unsigned char *img)
        : "eax", "ebx", "ecx", "edx", "esi", "edi");
 }
 
-long m13_overwrite_text(long x, long y, long color, char *text, ...)
+int m13_overwrite_text(int x, int y, int color, char *text, ...)
 { char text_string[80];
   va_list arg;
 
@@ -147,7 +147,7 @@ long m13_overwrite_text(long x, long y, long color, char *text, ...)
   return(_overwrite_text(x, y, color, text_string, _dos_ds, (unsigned char *)0xa0000, 320, 200));
 }
 
-long m13_write_text(long x, long y, long color, char *text, ...)
+int m13_write_text(int x, int y, int color, char *text, ...)
 { char text_string[80];
   va_list arg;
 

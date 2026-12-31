@@ -2,7 +2,7 @@
 
 #include <edit.h>
 
-void select_struct(long x, long y)
+void select_struct(int x, int y)
 { x=x/b_size+stx;
   y=y/b_size+sty;
 
@@ -23,8 +23,8 @@ void select_fun(void)
   click_left=select_struct;
 }
 
-void recursive_add_struct(long x, long y, long fx, long fy)
-{ long i, j, p;
+void recursive_add_struct(int x, int y, int fx, int fy)
+{ int i, j, p;
 
   if (x<0 || x>=map.sx || y<0 || y>=map.sy || fx<0 || fx>=50 || fy<0 || fy>=50)
    return;
@@ -47,8 +47,8 @@ void recursive_add_struct(long x, long y, long fx, long fy)
    recursive_add_struct(x+1, y, fx+1, fy);
 }
 
-void do_remove_struct(long x, long y)
-{ long i, j;
+void do_remove_struct(int x, int y)
+{ int i, j;
 
   if (mapm.m[2][x+map.sx*y]!=-1 || mapm.m[1][x+map.sx*y]!=-1)
    for (i=0; i<2; i++)
@@ -61,14 +61,14 @@ void do_remove_struct(long x, long y)
   else mapm.m[0][x+map.sx*y]=-1;
 }
 
-void add_struct(long x, long y)
+void add_struct(int x, int y)
 { x=x/b_size+smx;
   y=y/b_size+smy;
 
   recursive_add_struct(x, y, sel_x, sel_y);
 }
 
-void remove_struct(long x, long y)
+void remove_struct(int x, int y)
 { x=x/b_size+smx;
   y=y/b_size+smy;
 
@@ -80,19 +80,19 @@ void addremove_fun(void)
   click_right=remove_struct;
 }
 
-void set_startpoint(long x, long y)
+void set_startpoint(int x, int y)
 { start_x=x/b_size+smx;
   start_y=y/b_size+smy;
 }
 
-void smallest_first(long *x, long *y)
-{ long t;
+void smallest_first(int *x, int *y)
+{ int t;
 
   if (*y<*x) t=*x, *x=*y, *y=t;
 }
 
-void add_region(long x, long y)
-{ long i, j, sx=start_x, sy=start_y;
+void add_region(int x, int y)
+{ int i, j, sx=start_x, sy=start_y;
 
   x=x/b_size+smx;
   y=y/b_size+smy;
@@ -105,8 +105,8 @@ void add_region(long x, long y)
     recursive_add_struct(i, j, sel_x, sel_y);
 }
 
-void remove_region(long x, long y)
-{ long i, j, sx=start_x, sy=start_y;
+void remove_region(int x, int y)
+{ int i, j, sx=start_x, sy=start_y;
 
   x=x/b_size+smx;
   y=y/b_size+smy;

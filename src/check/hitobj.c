@@ -6,7 +6,7 @@
 
 #define tnk o->d.tk
 
-static long determine_hit(objectstruct *o, long type, objectstruct *owner)
+static int determine_hit(objectstruct *o, int type, objectstruct *owner)
 { switch(o->type)
   { case TANK_TYPE:
      return(o->h>0 || type==HT_ROCKET);
@@ -32,9 +32,9 @@ static long determine_hit(objectstruct *o, long type, objectstruct *owner)
   }
 }
 
-long check_obj_hit_point(objectstruct *owner, long x, long y, long type, long power)
+int check_obj_hit_point(objectstruct *owner, int x, int y, int type, int power)
 { objectstruct *o;
-  long x2, y2;
+  int x2, y2;
 
   for (o=obj; o!=NULL; o=o->next)
   { if (o==owner || o->r==0)
@@ -58,9 +58,9 @@ long check_obj_hit_point(objectstruct *owner, long x, long y, long type, long po
   return(FALSE);
 }
 
-long check_obj_hit_radius(objectstruct *owner, long x, long y, long r, long type, long power)
+int check_obj_hit_radius(objectstruct *owner, int x, int y, int r, int type, int power)
 { objectstruct *o;
-  long h=FALSE;
+  int h=FALSE;
 
   for (o=obj; o!=NULL; o=o->next)
    if (o!=owner && o->r!=0 && in_radius(o->x+16-x, o->y+16-y, r>o->r? r:o->r) &&
@@ -72,13 +72,13 @@ long check_obj_hit_radius(objectstruct *owner, long x, long y, long r, long type
   return(h);
 }
 
-static long in(long v, long v1, long v2)
+static int in(int v, int v1, int v2)
 { if (v1<=v2) return(v1<=v && v<=v2);
   else return(v2<=v && v<=v1);
 }
 
-long line_obj_hit_point(objectstruct *owner, long x1, long y1, long *x2, long *y2, long dir, long type, long power)
-{ long rx, ry, x3, y3, x4, y4, d, c;
+int line_obj_hit_point(objectstruct *owner, int x1, int y1, int *x2, int *y2, int dir, int type, int power)
+{ int rx, ry, x3, y3, x4, y4, d, c;
   objectstruct *o;
   float a, t;
   unsigned char *p;
@@ -134,9 +134,9 @@ long line_obj_hit_point(objectstruct *owner, long x1, long y1, long *x2, long *y
   return(FALSE);
 }
 
-long line_obj_hit_radius(objectstruct *owner, long x1, long y1, long *x2, long *y2, long r, long type, long power)
+int line_obj_hit_radius(objectstruct *owner, int x1, int y1, int *x2, int *y2, int r, int type, int power)
 { objectstruct *o;
-  long h=FALSE, x3, y3;
+  int h=FALSE, x3, y3;
   float a, t;
 
   a=(float)(*y2-y1)/(*x2-x1+1E-8);
@@ -164,7 +164,7 @@ long line_obj_hit_radius(objectstruct *owner, long x1, long y1, long *x2, long *
   return(h);
 }
 
-void hit_obj_for(objectstruct *o, long x, long y, long type, long power)
+void hit_obj_for(objectstruct *o, int x, int y, int type, int power)
 { if (type!=HT_ABOMB && o->type!=MINE_TYPE)
    create_effect(x-16, y-16, 5, hit[type].explosion);
 

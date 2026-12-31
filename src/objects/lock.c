@@ -64,7 +64,7 @@ static void blow_lock(objectstruct *o)
 
 static void control_lock(objectstruct *o)
 {
-  long x, y;
+  int x, y;
 
   switch(l.lock_activate)
   {
@@ -84,7 +84,7 @@ static void control_lock(objectstruct *o)
   }
 }
 
-objectstruct *make_lock(long x, long y)
+objectstruct *make_lock(int x, int y)
 {
   objectstruct *o;
 
@@ -104,7 +104,7 @@ objectstruct *make_lock(long x, long y)
 
 void prepare_lock(objectstruct *o)
 {
-  long x, y;
+  int x, y;
 
   o->funct.control=control_lock;
   o->funct.mwrite=mwrite_lock;

@@ -22,8 +22,8 @@ void check_obj_overlap(void)
      }
 }
 
-long check_obj_collide(objectstruct *o, long x, long y)
-{ long ret=FALSE, r;
+int check_obj_collide(objectstruct *o, int x, int y)
+{ int ret=FALSE, r;
   objectstruct *p, *n;
 
   for (p=obj; p!=NULL; p=n)

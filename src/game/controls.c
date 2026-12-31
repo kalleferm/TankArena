@@ -23,69 +23,68 @@ typedef struct
 } keystatus[2];
 
 typedef struct
-{ long x, y;
+{ int x, y;
   char aim, weapon;
 } joystatus[2];
 
-extern long gamcor;
+extern int gamcor;
+
+/* Default keys. Player 1: K , M . to drive, Z to fire, X C to aim, S D to
+   select a weapon and A for the shield. Player 2 (also used in the one
+   player game) had the numeric keypad and the keys above the arrows in
+   the original. Many keyboards don't have those anymore, so this is now:
+   arrows to drive, right shift to fire, [ ] to aim, ; ' to select a
+   weapon and enter for the shield. The setup (-SETUP) changes the keys.
+*/
 
 keytype keys={{0x0025, 0x0033, 0x0032, 0x0034, 0x002c, 0x002d, 0x002e, 0x001f, 0x0020, 0x001e},
-	      {0x0048, 0x0050, 0x004B, 0x004D, 0xE053, 0xE04f, 0xE051, 0xe047, 0xe049, 0xe052}};
+	      {0xe048, 0xe050, 0xe04b, 0xe04d, 0x0036, 0x001a, 0x001b, 0x0027, 0x0028, 0x001c}};
 
-joytype joy={{50, {0, 0, 0, 0}},
+joytype joy={{50, {1, 2, 4, 8}},
 	     {50, {1, 2, 4, 8}}};
 
-long key_or_joy[2]={0, 0}, rel_or_dir[2]={0, 0}, id_select=1;
-extern long grab, grab_no;
+int key_or_joy[2]={0, 0}, rel_or_dir[2]={0, 0}, id_select=1;
+extern int grab, grab_no;
 
 static keystatus ks;
 static joystatus js;
 static buttonstatus bs;
 
+/* A player with a phone as controller steers with the stick on the phone.
+   It is handled like a joystick in direct mode: the tank drives in the
+   direction of the stick.
+*/
+
+static int phone[2];
+
+#define use_keys(i)    (key_or_joy[i]==CONTR_KEY && !phone[i])
+
+int phone_controls(int n)
+{ return(n>=0 && n<2 && phone[n]);
+}
+
+/* The joysticks of the PC game port had to be calibrated by hand. The
+   joysticks SDL gives us always have the same range, so the values are
+   filled in here. A player without a joystick gets the keyboard.
+*/
+
 void init_joystick(void)
-{ unsigned k, b;
-  long i, x, y, w;
+{ int i;
 
   for (i=0; i<2; i++)
    if (key_or_joy[i]==CONTR_JOY)
-   { printf("Joystick for player %ld ", i+1);
-
-     if (detect_joystick(i^1))
-     { printf("detected.\n\n"
-	      "Move joystick in all directions, then center and push button.\n");
-
-       x_min=0xffff, x_max=0, y_min=0xffff, y_max=0;
-
-       do
-       { read_joystick(i^1, &x, &y);
-
-	 if (x<x_min) x_min=x;
-	 if (x>x_max) x_max=x;
-	 if (y<y_min) y_min=y;
-	 if (y>y_max) y_max=y;
-
-	 w = tinit(10);
-	 twait(w);
-
-	 b = i == 0? (read_joy_buttons() & 0xc) : (read_joy_buttons() & 0x3);
-
-	 k=scan_key();
-
-       } while (b==0 && (k==0 || (k&0x0080)!=0));
-
-       x_mid=x;
-       y_mid=y;
-
-       printf("\n");
-
-       if (x_min == x_mid || x_max == x_mid || y_min == y_mid || y_max == y_mid)
-	 error("Joystick calibration failed!\n");
+   { if (detect_joystick(i^1))
+     { x_min=0, x_mid=32768, x_max=65535;
+       y_min=0, y_mid=32768, y_max=65535;
      }
-     else error("not detected.\n");
+     else
+     { printf("Joystick for player %d not detected, using the keyboard.\n", i+1);
+       key_or_joy[i]=CONTR_KEY;
+     }
    }
 }
 
-void reset_control(long n)
+void reset_control(int n)
 { bs[n].fire=0;
   bs[n].shield=0;
 
@@ -107,7 +106,7 @@ void reset_control(long n)
 }
 
 void reset_controls(void)
-{ long i;
+{ int i;
 
   for (i=0; i<2; i++)
     reset_control(i);
@@ -117,8 +116,8 @@ void read_controls(void)
 { objectstruct *o;
   char str[20];
   unsigned k;
-  long x, y;
-  long i;
+  int x, y;
+  int i;
 
   for (i=0; i<2; i++)
   { ks[i].left&=0x01;
@@ -139,7 +138,23 @@ void read_controls(void)
   }
 
   for (i=0; i<2; i++)
-   if (key_or_joy[i]==CONTR_JOY)
+   if ((phone[i]=ta_phone_stick(i, &x, &y)))
+   { js[i].x=x;
+     js[i].y=y;
+
+     /* any real movement of the stick counts, whatever the sensitivity */
+
+     if (!in_radius(x, y, 30))
+     { float l=distance(x, y);
+
+       js[i].x=x*100/l;
+       js[i].y=y*100/l;
+     }
+     else js[i].x=0, js[i].y=0;
+   }
+
+  for (i=0; i<2; i++)
+   if (key_or_joy[i]==CONTR_JOY && !phone[i])
    { read_joystick(i^1, &x, &y);
 
      if (x<x_mid)
@@ -178,7 +193,7 @@ void read_controls(void)
     { gamcor++;
       if (gamcor>3) gamcor=-3;
 
-      sprintf(str, "LEVEL %ld", gamcor);
+      sprintf(str, "LEVEL %d", gamcor);
       create_message(game.tk[0], "GAMMA CORRECTION", str);
 
       do_gamma_correction();
@@ -330,14 +345,14 @@ void clear_controls(objectstruct *o)
   tnk.contr.shield=0;
 }
 
-long go_left_or_right(long wanted, long actual)
+int go_left_or_right(int wanted, int actual)
 { if (wanted==actual) return(0);
 
   return (((actual-wanted)&15)<8? -1:1);
 }
 
 void copy_controls_direct(objectstruct *o)
-{ long i=tnk.contr.num, x, y;
+{ int i=tnk.contr.num, x, y, ax, ay;
 
   tnk.contr.down=0;
   tnk.contr.left=0;
@@ -352,7 +367,7 @@ void copy_controls_direct(objectstruct *o)
   if (ks[i].weapon_right!=0)
    weapon_right(o);
 
-  if (key_or_joy[i]==CONTR_KEY)
+  if (use_keys(i))
   { y=ks[i].up!=0? -100:(ks[i].down!=0? 100:0);
     x=ks[i].right!=0? 100:(ks[i].left!=0? -100:0);
   }
@@ -370,6 +385,20 @@ void copy_controls_direct(objectstruct *o)
       return;
     }
   }
+
+  /* The second stick of a phone turns the turret to where it points,
+     while the tank can drive on */
+
+  if (phone[i] && ta_phone_aim(i, &ax, &ay) && !in_radius(ax, ay, 30))
+   switch(go_left_or_right(radtoa16(angle(ax, ay)), tnk.motion.ldir))
+   { case -1:
+      aim_left(o);
+      break;
+
+     case 1:
+      aim_right(o);
+      break;
+   }
 
   if (ks[i].aim_left!=0 || ks[i].aim_right!=0 || js[i].aim!=0)
   { if (!in_radius(x, y, sensi))
@@ -402,7 +431,7 @@ void copy_controls_direct(objectstruct *o)
 }
 
 void copy_controls_relative(objectstruct *o)
-{ long i=tnk.contr.num;
+{ int i=tnk.contr.num;
 
   tnk.contr.left=0;
   tnk.contr.right=0;
@@ -424,7 +453,7 @@ void copy_controls_relative(objectstruct *o)
   if (ks[i].weapon_right!=0)
    weapon_right(o);
 
-  if (key_or_joy[i]==CONTR_KEY)
+  if (use_keys(i))
   { tnk.contr.up=ks[i].up;
     tnk.contr.down=ks[i].down;
 

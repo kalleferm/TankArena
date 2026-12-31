@@ -7,14 +7,14 @@
 #include <tank.h>
 #include <math.h>
 
-long radtoa[]={4,3,2,1,0,15,14,13,12,11,10,9,8,7,6,5,4};
+int radtoa[]={4,3,2,1,0,15,14,13,12,11,10,9,8,7,6,5,4};
 
 float atorad[]={0.5*PI, 0.375*PI, 0.25*PI, 0.125*PI,
 		0, 1.875*PI, 1.75*PI, 1.625*PI,
 		1.5*PI, 1.375*PI, 1.25*PI, 1.125*PI,
 		PI, 0.875*PI, 0.75*PI, 0.625*PI};
 
-float add_angle(float *x, float *y, long v, float a, long *count)
+float add_angle(float *x, float *y, int v, float a, int *count)
 { float d=(float)v*(timer-*count)/sec, dx, dy;
 
   dx=cos(a)*d;
@@ -28,7 +28,7 @@ float add_angle(float *x, float *y, long v, float a, long *count)
   return(sqrt(dx*dx+dy*dy));
 }
 
-float add_vector(float *x, float *y, float vx, float vy, long *count)
+float add_vector(float *x, float *y, float vx, float vy, int *count)
 { float d=(float)(timer-*count)/sec, dx, dy;
 
   dx=d*vx;
@@ -42,9 +42,9 @@ float add_vector(float *x, float *y, float vx, float vy, long *count)
   return(sqrt(dx*dx+dy*dy));
 }
 
-long home(objectstruct *o, long *target_x, long *target_y, float *a)
+int home(objectstruct *o, int *target_x, int *target_y, float *a)
 { objectstruct *target=o->target;
-  long x=o->x, y=o->y;
+  int x=o->x, y=o->y;
 
   if (target!=NULL) *target_x=target->x, *target_y=target->y;
 
@@ -53,7 +53,7 @@ long home(objectstruct *o, long *target_x, long *target_y, float *a)
   return(distance(x-*target_x, y-*target_y));
 }
 
-float angle(long dx, long dy)
+float angle(int dx, int dy)
 { float a;
 
   if (dx==0)
@@ -76,21 +76,21 @@ float in2pi(float a)
   return(a);
 }
 
-long radtoa16(float a)
+int radtoa16(float a)
 { return(radtoa[pround(a/(2*PI)*16)]);
 }
 
-float a16torad(long a)
+float a16torad(int a)
 { return(atorad[a]);
 }
 
-long loc_x(long dir, long *loc)
+int loc_x(int dir, int *loc)
 { float a=0.5*PI-atorad[dir];
 
   return(round(cos(a)*loc[0]-sin(a)*loc[1]));
 }
 
-long loc_y(long dir, long *loc)
+int loc_y(int dir, int *loc)
 { float a=0.5*PI-atorad[dir];
 
   return(round(sin(a)*loc[0]+cos(a)*loc[1]));

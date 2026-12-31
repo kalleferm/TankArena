@@ -43,7 +43,7 @@ void display_credits(char *fn, int x, int y, char *text[])
   y -= (i*7)/2;
 
   for (i=0; text[i]!=NULL; i++, y+=7)
-   m13_write_text(x-strlen(text[i])*3, y, 255, text[i]);
+   m13_write_text(x-strlen(text[i])*3, y, 255, "%s", text[i]);
    
   fade_in(pal, 3);
   wait_key();

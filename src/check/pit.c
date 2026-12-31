@@ -10,12 +10,12 @@
 #define small_low 	14
 #define small_high 	18
 
-long in_lava(long x, long y)
+int in_lava(int x, int y)
 { return (get_type((x+16)/b_size, (y+16)/b_size, 0)==LAVA_PUT);
 }
 
-long in_pit(long x, long y)
-{ long x2=(x+16)%b_size, y2=(y+16)%b_size, type;
+int in_pit(int x, int y)
+{ int x2=(x+16)%b_size, y2=(y+16)%b_size, type;
   x=(x+16)/b_size, y=(y+16)/b_size;
 
   type=get_type(x, y, 0);
@@ -109,8 +109,8 @@ long in_pit(long x, long y)
   return(FALSE);
 }
 
-long on_small_ramp(long x, long y, long nx, long ny)
-{ long bx, by, nbx, nby;
+int on_small_ramp(int x, int y, int nx, int ny)
+{ int bx, by, nbx, nby;
 
   bx=(x+16)/b_size, by=(y+16)/b_size;
   nbx=(nx+16)/b_size, nby=(ny+16)/b_size;
@@ -133,8 +133,8 @@ long on_small_ramp(long x, long y, long nx, long ny)
   }
 }
 
-long on_big_ramp(long x, long y, long nx, long ny)
-{ long bx, by, nbx, nby;
+int on_big_ramp(int x, int y, int nx, int ny)
+{ int bx, by, nbx, nby;
 
   bx=(x+16)/b_size, by=(y+16)/b_size;
   nbx=(nx+16)/b_size, nby=(ny+16)/b_size;

@@ -73,18 +73,18 @@ static textmenustruct
 			{"640x480 VESA Super VGA (Pentium)", do_select_graph},
 			{NULL, NULL}};
 
-static long select_res_x[] =	 { 320,     320,       360,	  640,		 };
-static long select_res_y[] =	 { 200,     200,       270,	  480,		 };
-static long select_num_pages[] = { 1,	    2,	       2,	  2,		 };
-static long select_graph_drv[] = { GFX_VGA, GFX_MODEX, GFX_MODEX, GFX_AUTODETECT };
+static int select_res_x[] =	 { 320,     320,       360,	  640,		 };
+static int select_res_y[] =	 { 200,     200,       270,	  480,		 };
+static int select_num_pages[] = { 1,	    2,	       2,	  2,		 };
+static int select_graph_drv[] = { GFX_VGA, GFX_MODEX, GFX_MODEX, GFX_AUTODETECT };
 
-static void shaded_window(long x, long y, long nx, long ny, long color)
+static void shaded_window(int x, int y, int nx, int ny, int color)
 { m3_write_shade(x+1, y+1, nx, ny);
   m3_write_window(x, y, nx, ny, color);
 }
 
 static void m3_message(char *text)
-{ long x;
+{ int x;
 
   x=(75-strlen(text))/2;
 
@@ -92,8 +92,8 @@ static void m3_message(char *text)
   m3_write_text(x+2, 11, text);
 }
 
-static long text_menu(textmenustruct *mnu)
-{ long i, x, y, nx=0, ny;
+static int text_menu(textmenustruct *mnu)
+{ int i, x, y, nx=0, ny;
 
   for (ny=0; mnu[ny].string!=NULL; ny++)
    if (strlen(mnu[ny].string)>nx)
@@ -169,7 +169,7 @@ static void do_select_graph(int i)
 /**************************** SELECT CONTROLS ********************************/
 
 static void select_controls(int i)
-{ long x=0, y=0, x2, y2;
+{ int x=0, y=0, x2, y2;
 
   m3_write_background();
 
@@ -235,7 +235,7 @@ static char *key_name(unsigned k)
 }
 
 static void configure_keys(int i)
-{ long x=0, y=0, x2, y2;
+{ int x=0, y=0, x2, y2;
   unsigned k;
 
   m3_write_background();
@@ -312,7 +312,7 @@ static void configure_keys(int i)
 /**************************** SELECT JOYSTICK ********************************/
 
 static void configure_joy(int i)
-{ long x=0, y=0, x2, y2, w;
+{ int x=0, y=0, x2, y2, w;
   unsigned k, b;
 
   m3_write_background();
@@ -343,7 +343,7 @@ static void configure_joy(int i)
       }
 
       m3_write_text(x2*40+6, 12, "SENSITIVITY");
-      m3_write_text(x2*40+21, 12, "%-12ld", 100-joy[x2].sensitivity);
+      m3_write_text(x2*40+21, 12, "%-12d", 100-joy[x2].sensitivity);
     }
 
     switch(wait_key())
@@ -407,7 +407,7 @@ static void configure_joy(int i)
 	    break;
 	 }
 
-	 m3_write_text(x*40+21, 12, "%-12ld", 100-joy[x].sensitivity);
+	 m3_write_text(x*40+21, 12, "%-12d", 100-joy[x].sensitivity);
 
        } while (k!=RKEY_ESC && k!=RKEY_ENTER);
 

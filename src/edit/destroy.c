@@ -12,7 +12,7 @@ void destroyer_setup_mnu(void)
   destwhat_mnu[0].s = d.what - 1;
 }
 
-void create_destroyer(long x, long y)
+void create_destroyer(int x, int y)
 {
   ao = make_destroyer(smx*b_size+x-16, smy*b_size+y-16);
 

@@ -20,7 +20,7 @@ static void mwrite_warp(objectstruct *o, objectstruct *ao)
 static void control_warp(objectstruct *o)
 { warpstruct *w=&o->d.wa;
   objectstruct *p;
-  long i;
+  int i;
 
   for (p=obj; p!=NULL; p=p->next)
    if (in_radius(p->x-o->x, p->y-o->y, 15))
@@ -44,7 +44,7 @@ static void control_warp(objectstruct *o)
     }
 }
 
-objectstruct *make_warp(long x, long y)
+objectstruct *make_warp(int x, int y)
 { objectstruct *o;
 
   o=create_object(WARP_TYPE, x, y, 24, 0);

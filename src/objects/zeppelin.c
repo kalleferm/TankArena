@@ -10,7 +10,7 @@ extern unsigned char *zeppelin[8*4];
 #define vzep	10
 
 static void write_zeppelin(objectstruct *o)
-{ long x=o->x-4*b_size, y=o->y-2*b_size, h=o->h, j, k, l;
+{ int x=o->x-4*b_size, y=o->y-2*b_size, h=o->h, j, k, l;
 
   for (l=z.img*4*8, k=y; k<y+4*b_size; k+=b_size)
    for (j=x; j<x+8*b_size; j+=b_size, l++)

@@ -5,12 +5,12 @@
 
 #define tnk o->d.tk
 
-extern long invunerable;
+extern int invunerable;
 
 static void write_tank(objectstruct *o)
-{ long x=o->x-ssx, y=o->y-ssy, h=o->h, x2=x+h, y2=y+2*h, i;
-  long dir=tnk.motion.dir+tnk.motion.select;
-  long ldir=tnk.motion.ldir+32;
+{ int x=o->x-ssx, y=o->y-ssy, h=o->h, x2=x+h, y2=y+2*h, i;
+  int dir=tnk.motion.dir+tnk.motion.select;
+  int ldir=tnk.motion.ldir+32;
 
   if ((tdone(tnk.contr.disable) && h==1) || h<1)
   { if (tnk.und.nw!=WATER && tnk.und.nw!=LAVA_PUT)
@@ -45,7 +45,7 @@ static void write_tank(objectstruct *o)
 }
 
 static void mwrite_tank(objectstruct *o, objectstruct *ao)
-{ long r, i, j;
+{ int r, i, j;
   float a;
 
   if (o==ao && tnk.contr.computer)
@@ -84,8 +84,8 @@ static void mwrite_tank(objectstruct *o, objectstruct *ao)
 }
 
 static void light_tank(objectstruct *o)
-{ long i, x=o->x, y=o->y, d1, d2, w=tnk.weap.w;
-  long *t=tnk.tank->light;
+{ int i, x=o->x, y=o->y, d1, d2, w=tnk.weap.w;
+  int *t=tnk.tank->light;
 
   if (tnk.invis.count != 0 || !tnk.last_min.light_on)
     return;
@@ -103,8 +103,8 @@ static void light_tank(objectstruct *o)
    write_bundle(t[3*i+1], x+loc_x(d1, &t[3*i+2]), y+loc_y(d1, &t[3*i+2]), d2);
 }
 
-static void hit_tank(objectstruct *o, long power, long type)
-{ long sx=(o->x+16)/b_size, sy=(o->y+16)/b_size, other_tanks=FALSE;
+static void hit_tank(objectstruct *o, int power, int type)
+{ int sx=(o->x+16)/b_size, sy=(o->y+16)/b_size, other_tanks=FALSE;
   objectstruct *p;
   char str[20];
   int i;
@@ -124,7 +124,7 @@ static void hit_tank(objectstruct *o, long power, long type)
   if (game.mode!=DUAL && tnk.contr.id>=0)
    for (i=0; i<2; i++)
     if (game.tk[i]!=NULL && game.tk[i]!=o)
-    { sprintf(str, "TANK %ld HAS", tnk.contr.id);
+    { sprintf(str, "TANK %d HAS", tnk.contr.id);
       create_message(game.tk[i], str, "BEEN HIT!");
     }
 
@@ -157,9 +157,9 @@ static void hit_tank(objectstruct *o, long power, long type)
   }
 }
 
-objectstruct *make_tank(objectstruct *owner, long n, long x, long y, long dir, long control)
+objectstruct *make_tank(objectstruct *owner, int n, int x, int y, int dir, int control)
 { objectstruct *o;
-  long i;
+  int i;
 
   o=create_object(TANK_TYPE, x, y, tank[n].type==PLANE? 1:tank[n].props.h, tank[n].props.r);
 
@@ -269,7 +269,7 @@ objectstruct *make_tank(objectstruct *owner, long n, long x, long y, long dir, l
 }
 
 void prepare_tank(objectstruct *o)
-{ long i;
+{ int i;
 
   if (game.mode==DUAL && !tnk.contr.computer)
   { remove_object(o);

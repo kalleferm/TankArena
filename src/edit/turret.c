@@ -12,7 +12,7 @@ void tur_setup_mnu(void)
   turprops_mnu[3].value=&tur.fixed;
 }
 
-void tur_new_direction(long x, long y)
+void tur_new_direction(int x, int y)
 { tur.dir=(tur.dir+1)&15;
 }
 
@@ -29,7 +29,7 @@ void turprops_fun(void)
 { updown_mnu=turprops_mnu;
 }
 
-void add_turret(long x, long y)
+void add_turret(int x, int y)
 { ao=make_turret(smx*b_size+x-16, smy*b_size+y-16, 0, 4, addtur_mnu[0].s, NULL);
 
   active_mnu=tur_mnu;
@@ -42,7 +42,7 @@ void addtur_fun(void)
 { click_left=add_turret;
 }
 
-void tur_forbid_toggle(long x, long y)
+void tur_forbid_toggle(int x, int y)
 {
   char dir = radtoa16(angle(smx*b_size+x-16-ao->x, smy*b_size+y-16-ao->y));
 

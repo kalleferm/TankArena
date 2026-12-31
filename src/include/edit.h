@@ -17,16 +17,16 @@ typedef struct
 } structtype[50][50];
 
 typedef struct smart
-{ long s;
+{ int s;
   char *name;
   struct smart *menu;
   void (*fun)(void);
-  long attr;
+  int attr;
 } smartmenu;
 
 typedef struct
 { char *name;
-  long *value, min, max, step;
+  int *value, min, max, step;
   enum {DISPLAY_NORM, DISPLAY_100, DISPLAY_SEC,
 	DISPLAY_AFT, DISPLAY_SAFT, DISPLAY_PIX,
 	DISPLAY_ACTIVATOR, DISPLAY_YES,
@@ -46,13 +46,13 @@ extern smartmenu modweap_mnu[], player_mnu[], show_mnu[], editstr_mnu[], struct_
 extern updownmenu goalrad_mnu[], weapon_mnu[], activate_mnu[], target_mnu[], fire_mnu[], id_mnu[], turprops_mnu[],
 		  lckrad_mnu[], destprop_mnu[], enfprop_mnu[], prodtype_mnu[], prodprice_mnu[];
 
-extern void (*click_left)(long x, long y);
-extern void (*click_right)(long x, long y);
+extern void (*click_left)(int x, int y);
+extern void (*click_right)(int x, int y);
 extern void (*kb_control_fun)(void);
 extern void (*write_left_fun)(void);
 
 extern objectstruct *ao, *prev_wagon;
-extern long exit_edit, stx, sty, smx, smy, s_pic, sel_x, sel_y, start_x, start_y, lock_maps, unlock_maps;
+extern int exit_edit, stx, sty, smx, smy, s_pic, sel_x, sel_y, start_x, start_y, lock_maps, unlock_maps;
 extern char edit_map_name[];
 
 extern smartmenu *active_mnu;
@@ -132,10 +132,10 @@ void goalwho_fun(void);
 void goalpoint_fun(void);
 void struct_fun(void);
 void done_fun(void);
-void new_position(long x, long y);
+void new_position(int x, int y);
 void time_fun(void);
 void seltype_fun(void);
-objectstruct *closest_object(long x, long y);
+objectstruct *closest_object(int x, int y);
 void view_map(void);
 void write_left(void);
 void write_left_bare(void);
@@ -158,7 +158,7 @@ void destroyer_setup_mnu(void);
 void enforcer_setup_mnu(void);
 void train_setup_mnu(void);
 void product_setup_mnu(void);
-void show_marker(long x, long y);
+void show_marker(int x, int y);
 void lcksrc_fun(void);
 void lcktrg_fun(void);
 void destpos_fun(void);

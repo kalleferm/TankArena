@@ -52,7 +52,7 @@ void pickup_product(objectstruct *t, objectstruct *o)
   remove_object(o);
 }
 
-objectstruct *make_product(long x, long y, long type)
+objectstruct *make_product(int x, int y, int type)
 { objectstruct *o;
 
   o=create_object(PRODUCT_TYPE, x, y, 0, 4);

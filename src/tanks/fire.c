@@ -5,9 +5,9 @@
 
 #define tnk o->d.tk
 
-extern long unlimited_lock, unlimited_weapons;
+extern int unlimited_lock, unlimited_weapons;
 
-static long drop[]={0,-20};
+static int drop[]={0,-20};
 
 static char *desc[] = {"MAIN CANNON",
 		       "CHAIN GUN",
@@ -25,7 +25,7 @@ static char *desc[] = {"MAIN CANNON",
 
 void weapon_left(objectstruct *o)
 {
-  long i, nw;
+  int i, nw;
 
   if (!tdone(tnk.weap.nws) || tnk.lock.active)
    return;
@@ -39,9 +39,9 @@ void weapon_left(objectstruct *o)
     if (tnk.weap.w < 0)
       tnk.weap.w = nw - 1;
 
-    if (tnk.weap.nw[tnk.weap.w] != 0 ||
-	(tnk.tank->weap.flame && tnk.weap.w == 2) ||
-	tnk.weap.w == num_weapon)
+    if (tnk.weap.w == num_weapon ||
+	tnk.weap.nw[tnk.weap.w] != 0 ||
+	(tnk.tank->weap.flame && tnk.weap.w == 2))
       break;
   }
 
@@ -52,7 +52,7 @@ void weapon_left(objectstruct *o)
 
 void weapon_right(objectstruct *o)
 {
-  long i, nw;
+  int i, nw;
 
   if (!tdone(tnk.weap.nws) || tnk.lock.active)
    return;
@@ -66,9 +66,9 @@ void weapon_right(objectstruct *o)
     if (tnk.weap.w >= nw)
       tnk.weap.w = 0;
 
-    if (tnk.weap.nw[tnk.weap.w] != 0 ||
-	(tnk.tank->weap.flame && tnk.weap.w == 2) ||
-	tnk.weap.w == num_weapon)
+    if (tnk.weap.w == num_weapon ||
+	tnk.weap.nw[tnk.weap.w] != 0 ||
+	(tnk.tank->weap.flame && tnk.weap.w == 2))
       break;
   }
 
@@ -77,8 +77,8 @@ void weapon_right(objectstruct *o)
   tnk.weap.nws=tinit(15);
 }
 
-static void tank_fire_locked(objectstruct *o, long tx, long ty, long power)
-{ long sx, sy;
+static void tank_fire_locked(objectstruct *o, int tx, int ty, int power)
+{ int sx, sy;
   char dir;
 
   switch(tnk.weap.w)
@@ -103,7 +103,7 @@ static void tank_fire_locked(objectstruct *o, long tx, long ty, long power)
 
 void tank_fire(objectstruct *o, objectstruct *target)
 { tankinfotype *tank=tnk.tank;
-  long i, x, y, x2, y2, dir, ldir;
+  int i, x, y, x2, y2, dir, ldir;
 
   if (!tdone(tnk.weap.nf) || o->h<1)
    return;
@@ -279,7 +279,7 @@ void tank_fire(objectstruct *o, objectstruct *target)
 }
 
 void tank_marker_control(objectstruct *o)
-{ long lx=tnk.lock.x, ly=tnk.lock.y, vlx=tnk.lock.vx, vly=tnk.lock.vy;
+{ int lx=tnk.lock.x, ly=tnk.lock.y, vlx=tnk.lock.vx, vly=tnk.lock.vy;
 
   tnk.lock.fired=tinit(50);
 

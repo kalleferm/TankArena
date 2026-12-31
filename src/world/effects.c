@@ -127,7 +127,7 @@ effectstype eff[]={{"DUST1", 25, FALSE, NEXT},
 		   {""}};
 
 effectstruct *effect=NULL;
-long max_effects=1000;
+int max_effects=1000;
 
 static void add_effect_to_list(effectstruct *e)
 { effectstruct *p;
@@ -190,7 +190,7 @@ void clear_effects(void)
   }
 }
 
-void create_effect(long x, long y, long h, long pn)
+void create_effect(int x, int y, int h, int pn)
 { effectstruct *e;
 
   if (max_effects>0)

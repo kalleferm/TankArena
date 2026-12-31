@@ -2,14 +2,14 @@
 
 #include <edit.h>
 
-void add_bonus(long x, long y)
+void add_bonus(int x, int y)
 { x=smx+x/b_size;
   y=smy+y/b_size;
 
   mapm.b[x+map.sx*y]=bonus_mnu[0].s;
 }
 
-void remove_bonus(long x, long y)
+void remove_bonus(int x, int y)
 { x=smx+x/b_size;
   y=smy+y/b_size;
 

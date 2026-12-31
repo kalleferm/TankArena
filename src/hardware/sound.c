@@ -9,40 +9,24 @@
 #include <math.h>
 #include <string.h>
 
-long sound_volume = 255, music_volume = 255;
+int sound_volume = 255, music_volume = 255;
 
 static DATAFILE *wav;
 
 void init_player(char *tune)
 {
-  static MIDI *mf = 0;
   static char *tn = "";
-
-  if (midi_driver == &midi_none)
-    return;
 
   if (stricmp(tn, tune) == 0)
     return;
 
-  if (mf != 0)
-  {
-    stop_midi(mf);
-    destroy_midi(mf);
-  }
-
-  if ((mf = load_midi(tune)) != 0)
-  {
-    play_midi(mf, TRUE);
-    tn = tune;
-  }
+  ta_play_music(tune);
+  tn = tune;
 }
 
 void init_sound_card(void)
 {
-  if (!install_sound(DIGI_AUTODETECT, MIDI_AUTODETECT, NULL))
-    printf("Sound: %s\n"
-           "Midi: %s\n\n", digi_driver->desc, midi_driver->desc);
-  else
+  if (install_sound() != 0)
     printf("Sound initialisation failed!\n\n");
 
   set_volume(0, music_volume);
@@ -50,7 +34,7 @@ void init_sound_card(void)
 
 void init_sounds(void)
 { 
-  if (digi_driver == &digi_none)
+  if (!ta_sound_ok)
     return;
 
   wav = load_datafile("DATA/SOUND.DAT");
@@ -59,11 +43,11 @@ void init_sounds(void)
     error("Unable to open DATA/SOUND.DAT!\n");
 }
 
-void create_sound_absolute(long x, long y, long sample)
+void create_sound_absolute(int x, int y, int sample)
 {
-  long vol, pan = 128, d = 612, d1, d2;
+  int vol, pan = 128, d = 612, d1, d2;
 
-  if (digi_driver == &digi_none || !game.running)
+  if (!ta_sound_ok || wav == NULL || !game.running)
     return;
 
   if (wav[sample].dat != NULL)
@@ -107,4 +91,3 @@ void create_sound_absolute(long x, long y, long sample)
       play_sample(wav[sample].dat, vol, pan, 900+rnd(200), FALSE);
   }
 }
- 

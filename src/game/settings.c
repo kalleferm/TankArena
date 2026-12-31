@@ -2,8 +2,8 @@
 
 #include <tank.h>
 	 
-extern long pl_tanks[2], lose, rnds, max_effects, max_parts, grab_no;
-extern long gamcor, victory_count, race_laps, show_radar;
+extern int pl_tanks[2], lose, rnds, max_effects, max_parts, grab_no;
+extern int gamcor, victory_count, race_laps, show_radar;
 extern char single_code[], dual_v_computer_code[], dual_map_name[];
 extern char edit_map_name[];
 
@@ -79,15 +79,22 @@ void read_settings(void)
     switch(cfg[i].type)
     {
       case DEC_LONG:
-	*(long *)cfg[i].dest = (long)get_config_int("tank", cfg[i].name, *(int *)cfg[i].dest);
+	*(int *)cfg[i].dest = (int)get_config_int("tank", cfg[i].name, *(int *)cfg[i].dest);
         break;
 
       case HEX_LONG:
-	*(long *)cfg[i].dest = (long)get_config_hex("tank", cfg[i].name, *(int *)cfg[i].dest);
+	*(int *)cfg[i].dest = (int)get_config_hex("tank", cfg[i].name, *(int *)cfg[i].dest);
         break;
 
       case STRING:
-	strcpy((char *)cfg[i].dest, get_config_string("tank", cfg[i].name, (char *)cfg[i].dest));
+	{
+	  /* All the strings are char[21] or larger */
+
+	  const char *str = get_config_string("tank", cfg[i].name, (char *)cfg[i].dest);
+
+	  if (str != (char *)cfg[i].dest)
+	    snprintf((char *)cfg[i].dest, 21, "%s", str);
+	}
 	break;
     }
   }
@@ -114,4 +121,6 @@ void save_settings(void)
 	break;
     }
   }
+
+  ta_save_config();
 }

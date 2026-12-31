@@ -24,13 +24,13 @@ void tredtur_fun(void)
   } else train_mnu[0].s=0;
 }
 
-void tr_new_pos(long x, long y)
+void tr_new_pos(int x, int y)
 { prev_wagon->d.tr.info.x=smx+x/b_size;
   prev_wagon->d.tr.info.y=smy+y/b_size;
   train_change(prev_wagon);
 }
 
-void tr_new_dir(long x, long y)
+void tr_new_dir(int x, int y)
 { ao->d.tr.motion.dir=(ao->d.tr.motion.dir+4)&15;
   train_change(ao);
 }
@@ -40,7 +40,7 @@ void trpos_fun(void)
   click_right=tr_new_dir;
 }
 
-void add_loco(long x, long y)
+void add_loco(int x, int y)
 { x=smx+x/b_size, y=smy+y/b_size;
 
   if (addtrain_mnu[0].s!=0)

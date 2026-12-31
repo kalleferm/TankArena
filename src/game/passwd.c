@@ -10,7 +10,7 @@ typedef struct
 } passstruct;
 
 static passstruct *ps;
-static long pn;
+static int pn;
 
 #define list_length 20
 
@@ -31,19 +31,23 @@ void read_passwords(void)
   }
 }
 
-long select_password_from_list(char *pw)
-{
-  long start=0, sel=0, k, s;
+static int start, sel;
 
-  static void rewrite_menu(void)
-  { long i, y;
+static void rewrite_menu(void)
+{ int i, y, s;
 
-    for (i = start, y = 33+big_height; i < start+list_length && i < pn; i++, y += 6)
-    {
-      s = m13_overwrite_text(90, y, 15, "%c %s", i==sel? '>':' ', ps[i].name);
-      m13_bar(90 + s, y, 220 - 90 - s, 5, 0);
-    }
+  for (i = start, y = 33+big_height; i < start+list_length && i < pn; i++, y += 6)
+  {
+    s = m13_overwrite_text(90, y, 15, "%c %s", i==sel? '>':' ', ps[i].name);
+    m13_bar(90 + s, y, 220 - 90 - s, 5, 0);
   }
+}
+
+int select_password_from_list(char *pw)
+{
+  int k;
+
+  start = 0, sel = 0;
 
   write_panel();
   m13_add_bar(50, 20, 220, 160, 5);

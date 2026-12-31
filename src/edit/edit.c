@@ -2,9 +2,9 @@
 
 #include <edit.h>
 
-objectstruct *closest_object(long x, long y)
+objectstruct *closest_object(int x, int y)
 { objectstruct *o, *f=NULL;
-  long d1=20, d2;
+  int d1=20, d2;
                           
   x+=smx*b_size;
   y+=smy*b_size;
@@ -103,14 +103,14 @@ void do_edit(void)
   active_mnu[0].s=0;
 }
 
-void edit_object(long x, long y)
+void edit_object(int x, int y)
 { if ((ao=closest_object(x, y))==NULL)
    return;
 
   do_edit();
 }
 
-void copy_object(long x, long y)
+void copy_object(int x, int y)
 { objectstruct *o;
 
   if ((ao=closest_object(x, y))==NULL)
@@ -126,7 +126,7 @@ void copy_object(long x, long y)
   do_edit();
 }
 
-void delete_object(long x, long y)
+void delete_object(int x, int y)
 {
   x+=smx*b_size-16;
   y+=smy*b_size-16;

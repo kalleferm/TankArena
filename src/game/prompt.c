@@ -13,7 +13,7 @@ unsigned wait_yesno(void)
 
 void write_panel(void)
 {
-  long x, y, pg;
+  int x, y, pg;
 
   for (pg = 0; pg < num_pages; pg++)
     for (y=0; y<res_y-1; y+=40)
@@ -22,12 +22,12 @@ void write_panel(void)
 }
 
 void message(char *msg)
-{ long l=strlen(msg)*6;
+{ int l=strlen(msg)*6;
 
   set_black();
   write_panel();
   m13_add_bar((300-l)/2, 85, l+20, 30, 5);
-  m13_write_text((320-l)/2, 98, 15, msg);
+  m13_write_text((320-l)/2, 98, 15, "%s", msg);
   set_palette(pal);
 }
 
@@ -38,12 +38,12 @@ void message_key(char *msg)
   clear(screen);
 }
 
-long read_string(char *prompt, char *str, long maxlen)
+int read_string(char *prompt, char *str, int maxlen)
 { static unsigned char qwerty[]="QWERTYUIOP", asdf[]="ASDFGHJKL", zxcv[]="ZXCVBNM";
   static unsigned char numbers[]="1234567890";
 
   char string[40];
-  long l, x, p;
+  int l, x, p;
   unsigned k;
 
   strcpy(string, str);
@@ -53,14 +53,14 @@ long read_string(char *prompt, char *str, long maxlen)
 
   write_panel();
   m13_add_bar(x-10, 85, l*6+20, 30, 5);
-  m13_write_text(x, 98, 15, prompt);
+  m13_write_text(x, 98, 15, "%s", prompt);
 
   x+=6*strlen(prompt);
   p=strlen(str);
 
   do
-  { m13_bar(x, 98, maxlen*6+6, 5, NULL);
-    m13_overwrite_text(x, 98, 15, string);
+  { m13_bar(x, 98, maxlen*6+6, 5, 0);
+    m13_overwrite_text(x, 98, 15, "%s", string);
     m13_bar(x+p*6, 98, 5, 5, 0x0a);
 
     k=wait_key();
@@ -90,35 +90,40 @@ long read_string(char *prompt, char *str, long maxlen)
 #define num_black 11
 #define num_lines 22
   
-void view_file(FILE *f, long start, long end)
+static char *text;
+static int p, size;
+static BITMAP *bmp;
+
+static void update_text(void)
 {
-  uchar *text, ffn[MAX_PATH];
-  long y, p, size, l, t;
-  PALETTE pl;
-  BITMAP *bmp;
-  
-  static void update_text(void)
-  {
-    blit(bmp, screen, 0, 0, 0, 0, 320, 200);
+  int y, l, t;
 
-    if (p!=0) m13_write_text(2, 2, 255, "\x1e");
+  blit(bmp, screen, 0, 0, 0, 0, 320, 200);
 
-    for (l=0, y=10, t=0; l<num_lines && p+t<size; l++, y+=8, t++)
-    { strupr(&text[p+t]);
-      m13_write_text(10, y, 255, &text[p+t]);
+  if (p!=0) m13_write_text(2, 2, 255, "\x1e");
 
-      for (; text[p+t]!=0; t++);
-    }
+  for (l=0, y=10, t=0; l<num_lines && p+t<size; l++, y+=8, t++)
+  { strupr(&text[p+t]);
+    m13_write_text(10, y, 255, "%s", &text[p+t]);
 
-    if (p+t!=size) m13_write_text(2, 10+num_lines*8, 255, "\x1f");
+    for (; text[p+t]!=0; t++);
   }
+
+  if (p+t!=size) m13_write_text(2, 10+num_lines*8, 255, "\x1f");
+}
+
+void view_file(FILE *f, int start, int end)
+{
+  char ffn[MAX_PATH];
+  int l, t;
+  PALETTE pl;
 
   if (f==0 || (size=end-start)==0)
    return;
 
   set_black();
 
-  sprintf(ffn, "DATA/BITMAPS.DAT#BLACK%ld.BMP", rnd(num_black)+1);
+  sprintf(ffn, "DATA/BITMAPS.DAT#BLACK%d.BMP", rnd(num_black)+1);
   bmp = load_bmp(ffn, pl);
   if (bmp == 0) error("Unable to find: %s\n", ffn);
   
@@ -129,6 +134,8 @@ void view_file(FILE *f, long start, long end)
   for (l=0; l<size; l++)
    if (text[l]=='\n')
     text[l]=0;
+   else if (text[l]=='\r')
+    text[l]=' ';
 
   text[size-1]=0;
 

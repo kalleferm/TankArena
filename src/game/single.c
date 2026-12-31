@@ -7,13 +7,13 @@
 #include <string.h>
 #include <unistd.h>
 
-long victory_count=0;
+int victory_count=0;
 
 char single_code[21]= "BEGIN1";
 
 void single_game(void)
 {
-  long done = FALSE;
+  int done = FALSE;
   struct ffblk ffblk;
   FILE *mapfile = NULL;
 

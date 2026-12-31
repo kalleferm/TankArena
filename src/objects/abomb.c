@@ -2,7 +2,7 @@
 
 #include <tank.h>
 
-extern long nuke_total, palette_update;
+extern int nuke_total, palette_update;
 
 #define ab o->d.ab
 #define abomb_power 4
@@ -18,7 +18,7 @@ static void write_abomb(objectstruct *o)
 }
 
 static void control_abomb(objectstruct *o)
-{ long l, x, y;
+{ int l, x, y;
 
   if (tdone(ab.next))
   { if (ab.count==0)
@@ -46,12 +46,12 @@ static void control_abomb(objectstruct *o)
    remove_object(o);
 }
 
-static void hit_abomb(objectstruct *o, long power, long type)
+static void hit_abomb(objectstruct *o, int power, int type)
 { if (ab.nuke_count==30)
    remove_object(o);
 }
 
-void create_abomb(objectstruct *owner, long x, long y, long count)
+void create_abomb(objectstruct *owner, int x, int y, int count)
 { objectstruct *o;
 
   o=create_object(ABOMB_TYPE, x, y, 0, 3);

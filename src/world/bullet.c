@@ -11,7 +11,7 @@ typedef struct bulletctrl
 { struct bulletctrl *prev, *next;
   objectstruct *owner;
   float x, y, dist, safety;
-  long h, power, v, count, dir, type, smoke;
+  int h, power, v, count, dir, type, smoke;
 } bulletstruct;
 
 extern unsigned char *rock[2][5];
@@ -52,15 +52,25 @@ void clear_bullets(void)
   }
 }
 
+/* An object is removed, its bullets can't refer to it anymore */
+
+void clear_bullet_owner(objectstruct *o)
+{ bulletstruct *b;
+
+  for (b=bul; b!=NULL; b=b->next)
+   if (b->owner==o)
+    b->owner=NULL;
+}
+
 static void remove_bullet(bulletstruct *b)
 { remove_bullet_from_list(b);
   free(b);
 }
 
-void create_bullet(objectstruct *o, long type, long x, long y, long dir, long power, long max, long safety)
+void create_bullet(objectstruct *o, int type, int x, int y, int dir, int power, int max, int safety)
 { bulletstruct *b;
   float a;
-  long v;
+  int v;
 
   b=allocate(sizeof(bulletstruct));
 
@@ -126,7 +136,7 @@ void create_bullet(objectstruct *o, long type, long x, long y, long dir, long po
 
 void control_bullets(void)
 { bulletstruct *b, *nb;
-  long x, y, x2, y2, type;
+  int x, y, x2, y2, type;
   objectstruct *p;
   float d;
 
@@ -224,10 +234,10 @@ void control_bullets(void)
 }
 
 void write_bullets(void)
-{ long black=cmap_dark[0];
-  long white=cmap_dark[15];
+{ int black=cmap_dark[0];
+  int white=cmap_dark[15];
   bulletstruct *b;
-  long x, y, p, h;
+  int x, y, p, h;
 
   for (b=bul; b!=NULL; b=b->next)
   { x=pround(b->x), y=pround(b->y);
@@ -246,7 +256,7 @@ void write_bullets(void)
        break;
 
       case HT_FLAME:
-       b_add_layer(x-ssx-16, y-ssy-16, eff[FLAME+4-(long)b->dist/25].ptr);
+       b_add_layer(x-ssx-16, y-ssy-16, eff[FLAME+4-(int)b->dist/25].ptr);
        break;
 
       case HT_SROCK:
@@ -256,11 +266,11 @@ void write_bullets(void)
       case HT_MORTAR:
        #define mortar_h_max 15
        h=-mortar_h_max*sqr(b->dist)/3600+mortar_h_max*b->dist/30;
-       p=MORTAR+4-(long)b->dist/25;
+       p=MORTAR+4-(int)b->dist/25;
        goto do_write;
 
       case HT_PLANEBOMB:
-       p=MORTAR+(long)b->dist/50;
+       p=MORTAR+(int)b->dist/50;
        h=(b->dist*b->h)/120;
 
       do_write:;

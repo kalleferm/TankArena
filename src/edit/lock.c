@@ -10,7 +10,7 @@ void lock_setup_mnu(void)
   lcktrg_mnu[0].s=l.lock_target;
 }
 
-void create_lock(long x, long y)
+void create_lock(int x, int y)
 {
   ao=make_lock(smx*b_size+x-16, smy*b_size+y-16);
 
@@ -20,7 +20,7 @@ void create_lock(long x, long y)
   lock_setup_mnu();
 }
 
-void lock_position(long x, long y)
+void lock_position(int x, int y)
 {
   l.x=smx*b_size+x-16;
   l.y=smy*b_size+y-16;

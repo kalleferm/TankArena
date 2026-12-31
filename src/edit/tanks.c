@@ -3,7 +3,7 @@
 #include <edit.h>
 
 void tank_setup_mnu(void)
-{ long i;
+{ int i;
 
   if (tnk.contr.computer)
    contr_mnu[0].s=tnk.contr.good? 1:2;
@@ -42,7 +42,7 @@ void circ_way_fun(void)
 { tnk.way.type=WAY_CIRCULAR;
 }
 
-void edit_waypoint(long x, long y)
+void edit_waypoint(int x, int y)
 { x+=smx*b_size-16;
   y+=smy*b_size-16;
 
@@ -50,7 +50,7 @@ void edit_waypoint(long x, long y)
   tnk.way.point[eddway_mnu[0].s].y=y;
 }
 
-void remove_waypoint(long x, long y)
+void remove_waypoint(int x, int y)
 { tnk.way.point[eddway_mnu[0].s].x=-1;
 }
 
@@ -73,7 +73,7 @@ void fire_fun(void)
 
 void find_free_id(void)
 { objectstruct *o;
-  long id;
+  int id;
 
   for (id=1; id<10; id++)
   { for (o=obj; o!=NULL; o=o->next)
@@ -119,7 +119,7 @@ void tkweapon_fun(void)
 }
 
 void clweapon_fun(void)
-{ long i;
+{ int i;
 
   for (i=0; i<num_weapon; i++)
    tnk.weap.nw[i]=0;
@@ -128,7 +128,7 @@ void clweapon_fun(void)
   updown_mnu=weapon_mnu;
 }
 
-void tk_new_direction(long x, long y)
+void tk_new_direction(int x, int y)
 { tnk.motion.dir=(tnk.motion.dir+1)&15;
   tnk.motion.ldir=(tnk.motion.ldir+1)&15;
 }
@@ -138,7 +138,7 @@ void tkpos_fun(void)
   click_right=tk_new_direction;
 }
 
-void add_usertank(long x, long y)
+void add_usertank(int x, int y)
 { x+=smx*b_size-16;
   y+=smy*b_size-16;
 
@@ -155,7 +155,7 @@ void usertank_fun(void)
 { click_left=add_usertank;
 }
 
-void add_comptank(long x, long y)
+void add_comptank(int x, int y)
 { x+=smx*b_size-16;
   y+=smy*b_size-16;
 
@@ -171,7 +171,7 @@ void comptank_fun(void)
 { click_left=add_comptank;
 }
 
-void add_supermarkettank(long x, long y)
+void add_supermarkettank(int x, int y)
 { x+=smx*b_size-16;
   y+=smy*b_size-16;
 

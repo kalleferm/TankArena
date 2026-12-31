@@ -6,9 +6,9 @@
 typedef struct
 {
   int name;
-  long sx, sy;
-  long offx, offy;
-  long *sb, *nb;
+  int sx, sy;
+  int offx, offy;
+  int *sb, *nb;
 
 } bundlestruct;
 
@@ -34,7 +34,7 @@ unsigned char night_link[256];
 
 void init_night_mission(void)
 {
-  long i, n, *sb, *nb;
+  int i, n, *sb, *nb;
   char *d, *p;
   unsigned x, y;
   DATAFILE *data;
@@ -55,8 +55,8 @@ void init_night_mission(void)
   {
     d = data[b[i].name].dat;
 
-    sb = allocate(b[i].sy * sizeof(long));
-    nb = allocate(b[i].sy * sizeof(long));
+    sb = allocate(b[i].sy * sizeof(int));
+    nb = allocate(b[i].sy * sizeof(int));
 
     for (y=0; y<b[i].sy; y++)
     {
@@ -73,7 +73,7 @@ void init_night_mission(void)
   unload_datafile(data);
 }
 
-static inline void or_part(long x, long y, long nx)
+static inline void or_part(int x, int y, int nx)
 { unsigned char *s;
 
   if (x+nx>=0 && x<buf_x && y>=0 && y<buf_y)
@@ -87,8 +87,8 @@ static inline void or_part(long x, long y, long nx)
   }
 }
 
-static void write_pattern(long x, long y, long sx, long sy, long *sb, long *nb)
-{ if (x<-sx || x>buf_x+sx || y<-sy || y>buf_y+sy || sx==NULL) return;
+static void write_pattern(int x, int y, int sx, int sy, int *sb, int *nb)
+{ if (x<-sx || x>buf_x+sx || y<-sy || y>buf_y+sy || sx==0) return;
 
   while(sy>0)
   { or_part(x+*sb, y, *nb);
@@ -100,8 +100,8 @@ static void write_pattern(long x, long y, long sx, long sy, long *sb, long *nb)
   }
 }
 
-static void write_pattern_xrev(long x, long y, long sx, long sy, long *sb, long *nb)
-{ if (x<-sx || x>buf_x+sx || y<-sy || y>buf_y || sx==NULL) return;
+static void write_pattern_xrev(int x, int y, int sx, int sy, int *sb, int *nb)
+{ if (x<-sx || x>buf_x+sx || y<-sy || y>buf_y || sx==0) return;
 
   while(sy>0)
   { or_part(x-*sb-*nb, y, *nb);
@@ -113,8 +113,8 @@ static void write_pattern_xrev(long x, long y, long sx, long sy, long *sb, long 
   }
 }
 
-static void write_pattern_yrev(long x, long y, long sx, long sy, long *sb, long *nb)
-{ if (x<-sx || x>buf_x+sx || y<0 || y>buf_y+sy || sx==NULL) return;
+static void write_pattern_yrev(int x, int y, int sx, int sy, int *sb, int *nb)
+{ if (x<-sx || x>buf_x+sx || y<0 || y>buf_y+sy || sx==0) return;
 
   while(sy>0)
   { or_part(x+*sb, y, *nb);
@@ -126,8 +126,8 @@ static void write_pattern_yrev(long x, long y, long sx, long sy, long *sb, long 
   }
 }
 
-static void write_pattern_xyrev(long x, long y, long sx, long sy, long *sb, long *nb)
-{ if (x<-sx || x>buf_x+sx || y<0 || y>buf_y+sy || sx==NULL) return;
+static void write_pattern_xyrev(int x, int y, int sx, int sy, int *sb, int *nb)
+{ if (x<-sx || x>buf_x+sx || y<0 || y>buf_y+sy || sx==0) return;
 
   while(sy>0)
   { or_part(x-*sb-*nb, y, *nb);
@@ -146,7 +146,7 @@ static void write_pattern_xyrev(long x, long y, long sx, long sy, long *sb, long
 #define offx(j) b[i*5+j].offx
 #define offy(j) b[i*5+j].offy
 
-void write_bundle(long i, long x, long y, long d)
+void write_bundle(int i, int x, int y, int d)
 { x+=16-ssx, y+=16-ssy;
 
   switch(d)

@@ -4,21 +4,21 @@
 
 extern char *b52pics[4][3][4];
 
-static void hit_b52(objectstruct *o, long power, long type);
+static void hit_b52(objectstruct *o, int power, int type);
 
-static long bm[10][2]={{-27,17}, {-15,17}, {-21,23}, {-14,28}, {-27,30},
+static int bm[10][2]={{-27,17}, {-15,17}, {-21,23}, {-14,28}, {-27,30},
 		      {16,17}, {28,20}, {15,24}, {27,29}, {9,32}};
 
-static long ex[4][2]={{-16,9}, {-10,8}, {9,8}, {15,9}};
+static int ex[4][2]={{-16,9}, {-10,8}, {9,8}, {15,9}};
 
-static long li[2][4][2]={{{1,49}, {16,1}, {1,16}, {49,1}},
+static int li[2][4][2]={{{1,49}, {16,1}, {1,16}, {49,1}},
 			{{65,49}, {16,65}, {65,16}, {49,65}}};
 
 #define b52 o->d.b52
 #define bomb_power 20
 
 static void write_b52_wreck(objectstruct *o)
-{ long x=o->x-16, y=o->y-16, d=b52.dir, j, k, l;
+{ int x=o->x-16, y=o->y-16, d=b52.dir, j, k, l;
 
   if (get_type((o->x+16)/b_size, (o->y+16)/b_size, 0)!=WATER)
    for (l=0, k=y; k<=y+b_size; k+=b_size)
@@ -31,8 +31,8 @@ static void control_b52_wreck(objectstruct *o)
    create_effect(o->x-20+rnd(40), o->y-20+rnd(40), o->h+1, EXPLOSION);
 }
 
-static void hit_b52_wreck(objectstruct *o, long power, long type)
-{ long i;
+static void hit_b52_wreck(objectstruct *o, int power, int type)
+{ int i;
 
   if (tdone(b52.nexp))
   { for (i=0; i<10; i++)
@@ -43,7 +43,7 @@ static void hit_b52_wreck(objectstruct *o, long power, long type)
 }
 
 static void write_b52(objectstruct *o)
-{ long x=o->x-16, y=o->y-16, h=o->h, d=b52.dir, j, k, l;
+{ int x=o->x-16, y=o->y-16, h=o->h, d=b52.dir, j, k, l;
 
   for (l=0, k=y; k<=y+b_size; k+=b_size)
    for (j=x; j<=x+b_size; j+=b_size, l++)
@@ -105,7 +105,7 @@ static void control_b52(objectstruct *o)
 }
 
 static void fly_b52(objectstruct *o)
-{ long x=o->x, y=o->y, x2, y2, i;
+{ int x=o->x, y=o->y, x2, y2, i;
   short *m0, *m1;
 
   control_b52(o);
@@ -167,7 +167,7 @@ static void lift_b52(objectstruct *o)
 }
 
 static void crash_b52(objectstruct *o)
-{ long engine;
+{ int engine;
 
   control_b52(o);
 
@@ -200,7 +200,7 @@ static void crash_b52(objectstruct *o)
   }
 }
 
-static void hit_b52(objectstruct *o, long power, long type)
+static void hit_b52(objectstruct *o, int power, int type)
 { b52.armor-=power;
 
   if (b52.armor<=0)
@@ -211,7 +211,7 @@ static void hit_b52(objectstruct *o, long power, long type)
   }
 }
 
-objectstruct *make_b52(long x, long y, long dir)
+objectstruct *make_b52(int x, int y, int dir)
 { objectstruct *o;
 
   o=create_object(B52_TYPE, x, y, 1, 20);

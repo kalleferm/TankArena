@@ -3,7 +3,7 @@
 #include <tank.h>
 #include <string.h>
 
-long grab_no = 0, grab = FALSE;
+int grab_no = 0, grab = FALSE;
 
 void grab_frame(void)
 {
@@ -16,7 +16,7 @@ void grab_frame(void)
   b = create_bitmap(SCREEN_W, SCREEN_H);
   blit(screen, b, 0, active_page * res_y, 0, 0, SCREEN_W, SCREEN_H);
 
-  sprintf(name, "TANK%ld.BMP", grab_no);
+  sprintf(name, "TANK%d.BMP", grab_no);
   save_bmp(name, b, p);
 
   destroy_bitmap(b);

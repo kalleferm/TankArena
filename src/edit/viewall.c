@@ -8,7 +8,7 @@
 
 void view_map(void)
 {
-  long x, y, k, b, bsx, bsy, block, nblock, size;
+  int x, y, k, b, bsx, bsy, block, nblock, size;
   objectstruct *o;
 
   show_marker(-1, -1);
@@ -48,7 +48,7 @@ void view_map(void)
 	if (o->d.tk.contr.computer)
 	  goto write_red_dot;
       
-	  b_write_text(x, y, cmap[15], "%ld", o->d.tk.contr.id);
+	  b_write_text(x, y, cmap[15], "%d", o->d.tk.contr.id);
 
 	break;
 

@@ -7,29 +7,26 @@
 #include <unistd.h>
 #include <string.h>
 
-extern long lose;
+extern int lose;
 
-long pl_tanks[2]={0, 0};
+int pl_tanks[2]={0, 0};
   
-long select_tanks(char *fn)
-{
-  long allowed[8], exit = 0, res = TRUE, i, j, k, np = tnow, done;
-  maptype mp;
+static int allowed[8], sel_exit, sel_res;
 
-  static void rewrite(void)
-  { int x, y, x2, y2, tn, c;
-    objectstruct *o;
+static void rewrite(void)
+{ int x, y, x2, y2, tn, c;
+  objectstruct *o;
 
-    for (x=0, x2=16; x<4; x++, x2+=76)
-     for (y=0, y2=26; y<2; y++, y2+=86)
-     { tn=x+4*y;
+  for (x=0, x2=16; x<4; x++, x2+=76)
+   for (y=0, y2=26; y<2; y++, y2+=86)
+   { tn=x+4*y;
 
-       for (o=obj; o!=NULL; o=o->next)
+     for (o=obj; o!=NULL; o=o->next)
 	if (o->type==TANK_TYPE && o->d.tk.tank_num==tn)
 	 break;
 
-       if (o!=NULL)
-       { ssx=o->x-13;
+     if (o!=NULL)
+     { ssx=o->x-13;
 	 if (ssx<0) ssx=0;
 	 if (ssx>map.sx*b_size-buf_x) ssx=map.sx*b_size-buf_x;
 
@@ -57,33 +54,36 @@ long select_tanks(char *fn)
 	 }
 
 	 blit(scrbuf, screen, 0, 0, x2, y2, 60, 60);
-       }
+     }
 
-       if (pl_tanks[0]==tn && (exit&1)!=0)
+     if (pl_tanks[0]==tn && (sel_exit&1)!=0)
 	m13_add_image(x2-14, y2-11, 33, 33, intern[TANKICO].ptr);
 
-       if (pl_tanks[1]==tn && (exit&2)!=0)
+     if (pl_tanks[1]==tn && (sel_exit&2)!=0)
 	m13_add_image(x2+30, y2-11, 33, 33, intern[TANKICO].ptr);
-     }
-  }
+   }
+}
 
-  static void write_names(void)
-  { int x, y, x2, y2, tn;
+static void write_names(void)
+{ int x, y, x2, y2, tn;
 
-    m13_write_text(100, 5, 15, "SELECT YOUR TANKS:");
+  m13_write_text(100, 5, 15, "SELECT YOUR TANKS:");
 
-    for (x=0, x2=46; x<4; x++, x2+=76)
-     for (y=0, y2=91; y<2; y++, y2+=86)
-     { tn=x+y*4;
-       m13_write_text(x2-strlen(tank[tn].general.name)*3, y2, 15, tank[tn].general.name);
-     }
-  }	       
+  for (x=0, x2=46; x<4; x++, x2+=76)
+   for (y=0, y2=91; y<2; y++, y2+=86)
+   { tn=x+y*4;
+     m13_write_text(x2-strlen(tank[tn].general.name)*3, y2, 15, tank[tn].general.name);
+   }
+}	       
 
-  static void menu_control(void)
-  { for (k=scan_key(); k!=0xffff; k=scan_key())
-     for (i=0; i<2; i++)
-     { if ((exit&(1<<i))==0)
-       { if (k==keys[i][PLAYER_UP])
+static void menu_control(void)
+{ int i;
+  unsigned k;
+
+  for (k=scan_key(); k!=0xffff; k=scan_key())
+   for (i=0; i<2; i++)
+   { if ((sel_exit&(1<<i))==0)
+     { if (k==keys[i][PLAYER_UP])
 	  pl_tanks[i]-=4;
 
 	 else if (k==keys[i][PLAYER_DOWN])
@@ -97,21 +97,28 @@ long select_tanks(char *fn)
 
 	 else if (k==keys[i][PLAYER_FIRE] && allowed[pl_tanks[i]] &&
 		  (pl_tanks[i]!=7 || game.wins[i]<game.wins[i^1]))
-	  exit|=1<<i;
-       }
+	  sel_exit|=1<<i;
+     }
 
-       if (k==RKEY_ENTER && allowed[pl_tanks[0]] && allowed[pl_tanks[1]] &&
+     if (k==RKEY_ENTER && allowed[pl_tanks[0]] && allowed[pl_tanks[1]] &&
 	   (pl_tanks[0]!=7 || game.wins[0]<game.wins[1]) &&
 	   (pl_tanks[1]!=7 || game.wins[1]<game.wins[0]))
-	exit=3;
+	sel_exit=3;
 
-       else if (k==RKEY_ESC)
-	res=FALSE, exit=3;
+     else if (k==RKEY_ESC)
+	sel_res=FALSE, sel_exit=3;
 
-       if (pl_tanks[i]<0) pl_tanks[i]=0;
-       if (pl_tanks[i]>7) pl_tanks[i]=7;
-     }
-  }
+     if (pl_tanks[i]<0) pl_tanks[i]=0;
+     if (pl_tanks[i]>7) pl_tanks[i]=7;
+   }
+}
+
+int select_tanks(char *fn)
+{
+  int i, j, np = tnow, done;
+  maptype mp;
+
+  sel_exit = 0, sel_res = TRUE;
 
   fclose(read_header(fn, ".MAP", "rb", &mp));
 
@@ -157,7 +164,7 @@ long select_tanks(char *fn)
   rewrite();
 
   do
-  { if (exit!=3)
+  { if (sel_exit!=3)
      start_fade_in(&pal);
      else start_fade_out();
 
@@ -177,11 +184,11 @@ long select_tanks(char *fn)
 
       done=!do_fade_step();
 
-    } while (exit!=3);
+    } while (sel_exit!=3);
   } while (!done);
 
   clear(screen);
 
-  return(res);
+  return(sel_res);
 }
 

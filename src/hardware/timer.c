@@ -2,7 +2,7 @@
 
 #include <tank.h>
 
-volatile long game_pause = FALSE, timer = 0;
+volatile int game_pause = FALSE, timer = 0;
 
 void game_tick(void)
 {
@@ -11,7 +11,7 @@ void game_tick(void)
 
 END_OF_FUNCTION(game_tick);
 
-long init_game_timer(void)
+int init_game_timer(void)
 {
   install_timer();
 

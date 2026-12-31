@@ -8,7 +8,7 @@ void done_fun(void)
   execute_smart_menu();
 }
 
-void new_position(long x, long y)
+void new_position(int x, int y)
 { ao->x=smx*b_size+x-16;
   ao->y=smy*b_size+y-16;
   ao->fx=ao->x;

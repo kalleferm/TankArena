@@ -7,12 +7,12 @@
 
 #define tnk o->d.tk
 
-extern long invunerable;
+extern int invunerable;
 
-static long sscreen[]={-12,11, 12,11};
+static int sscreen[]={-12,11, 12,11};
 
-static void hit_wreck(objectstruct *o, long power, long type)
-{ long i;
+static void hit_wreck(objectstruct *o, int power, int type)
+{ int i;
 
   if (game.winner==(game.mode!=DUAL? 0:-1))
   { for (i=0; i<10; i++)
@@ -39,7 +39,7 @@ static void control_wreck(objectstruct *o)
 }
 
 static void new_velocity(objectstruct *o)
-{ long x=(o->x+16)/b_size, y=(o->y+16)/b_size, lowest, highest, c;
+{ int x=(o->x+16)/b_size, y=(o->y+16)/b_size, lowest, highest, c;
   float a, vx, vy, vz, dv, dt;
   objectstruct *p;
 
@@ -199,7 +199,7 @@ void tanks_collide(objectstruct *o1, objectstruct *o2)
   }
 }
 
-void tank_add_impulse(objectstruct *o, float a, long power)
+void tank_add_impulse(objectstruct *o, float a, int power)
 { float impulse;
 
   impulse=(float)2000*power/tnk.tank->motion.mass;
@@ -218,7 +218,7 @@ void static_collide(objectstruct *o)
 }
 
 static void new_position(objectstruct *o)
-{ long bx, by, ov;
+{ int bx, by, ov;
   float x, y, f, vx, a;
 
   x=o->fx, y=o->fy;
@@ -298,7 +298,7 @@ static void new_position(objectstruct *o)
 
 static void left_right(objectstruct *o)
 { char dir=tnk.contr.left!=0? -1:1;
-  long bx, by;
+  int bx, by;
 
   if ((tnk.contr.left!=0 || tnk.contr.right!=0) && tdone(tnk.motion.ndir))
   { tnk.motion.dir=(tnk.motion.dir+dir)&15;
@@ -329,7 +329,7 @@ static void msg_control(objectstruct *o)
 }
 
 static void get_underground(objectstruct *o)
-{ long x=(o->x+16)/b_size, y=(o->y+16)/b_size;
+{ int x=(o->x+16)/b_size, y=(o->y+16)/b_size;
 
   tnk.und.old=tnk.und.nw;
 
@@ -340,7 +340,7 @@ static void get_underground(objectstruct *o)
 }
 
 static void underground_effects(objectstruct *o)
-{ long i, x=(o->x+16)/b_size, y=(o->y+16)/b_size;
+{ int i, x=(o->x+16)/b_size, y=(o->y+16)/b_size;
 
   if (o->h<2 && ((tnk.und.old==WATER && tnk.und.nw!=WATER) || (tnk.und.nw==WATER && tnk.und.old!=WATER)))
   { for (i=0; i<5; i++)
@@ -416,7 +416,7 @@ void shield_effects(objectstruct *o)
 }
 
 static void tank_effects(objectstruct *o)
-{ long i;
+{ int i;
 
   if (tdone(tnk.motion.rotate) && tnk.tank->turret.main_static==MAIN_ROTATE)
   { tnk.motion.ldir=(tnk.motion.ldir+1)&15;
@@ -440,7 +440,7 @@ static void tank_effects(objectstruct *o)
 }
 
 static void tank_refill(objectstruct *o)
-{ long i;
+{ int i;
 
   if (tnk.und.in_base && tnk.weap.reload && tnk.shield.armor>0)
   { if (o->owner->d.pl.weap.active)
@@ -484,7 +484,7 @@ void control_tank(objectstruct *o)
       tank_marker_control(o);
     }
     else
-    { if (rel_or_dir[tnk.contr.num]==0)
+    { if (rel_or_dir[tnk.contr.num]==0 && !phone_controls(tnk.contr.num))
        copy_controls_relative(o);
        else copy_controls_direct(o);
 

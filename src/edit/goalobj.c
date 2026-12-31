@@ -7,7 +7,7 @@ void goal_setup_mnu(void)
   goalwho_mnu[0].s=ao->d.go.who;
 }
 
-void create_goal(long x, long y)
+void create_goal(int x, int y)
 { ao=make_goal(smx*b_size+x-16, smy*b_size+y-16);
 
   active_mnu=goalobj_mnu;
@@ -33,7 +33,7 @@ void goalwho_fun(void)
   ao->target=NULL;
 }
 
-void select_goal(long x, long y)
+void select_goal(int x, int y)
 { objectstruct *o;
 
   if ((o=closest_object(x, y))==NULL)

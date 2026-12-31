@@ -9,24 +9,24 @@
 
 extern turretinfo ti[];
 extern pictureinfotype pc0[], pc1[], pc2[], pc3[];
-extern long missing, unused;
+extern int missing, unused;
 
 unsigned char *back[max_back*4], *pstart[8][4], gray[256];
 unsigned char *rock[4][5], *scr, *ubuf, *buf[2], *icons[2][15];
 unsigned char *man[10], *b52pics[4][3][4], *train[num_wagons+1][5];
 unsigned char *zeppelin[8*4*2];
 pictureinfotype *pictures[max_back]={pc0, pc1, pc2, pc3}, *pic;
-long cmap[256], cmap_dark[256], gray_normal[256];
-long buf_x, buf_y, ssx, ssy;
-long res_x = 640, res_y = 480, graph_drv = GFX_AUTODETECT, num_pages = 1;
+int cmap[256], cmap_dark[256], gray_normal[256];
+int buf_x, buf_y, ssx, ssy;
+int res_x = 640, res_y = 480, graph_drv = GFX_AUTODETECT, num_pages = 1;
 PALETTE pal_orig, pal, black;
-long num_pic[max_back];
+int num_pic[max_back];
 BITMAP *scrbuf, *panel;
 FONT *big_font;
 
 static indextype *pic_index;
 static unsigned char *pic_data=NULL;
-static long pic_size, picture_file_size;
+static int pic_size, picture_file_size;
 
 void error(char *msg, ...)
 {
@@ -47,14 +47,14 @@ void error(char *msg, ...)
   exit(1);
 }
 
-void *allocate(long size)
+void *allocate(int size)
 {
   void *m;
 
   m = malloc(size);
 
   if (m == 0)
-   error("Allocation error: unable to allocate %ld bytes.\n", size);
+   error("Allocation error: unable to allocate %d bytes.\n", size);
 
   return(m);
 }
@@ -71,8 +71,8 @@ FILE *open_file(char *fn)
   return(f);
 }
 
-long get_file_size(FILE *f)
-{ long size, old;
+int get_file_size(FILE *f)
+{ int size, old;
 
   old=ftell(f);
   fseek(f, 0, SEEK_END);
@@ -83,7 +83,7 @@ long get_file_size(FILE *f)
 }
 
 unsigned char *read_file(char *fn)
-{ long size;
+{ int size;
   unsigned char *buf;
   FILE *f;
 
@@ -97,7 +97,7 @@ unsigned char *read_file(char *fn)
 }
 
 void init_screen_buffer(void)
-{ long i, j;	     
+{ int i, j;	     
 
   scrbuf = create_bitmap(res_x, res_y);
 
@@ -122,8 +122,8 @@ void init_screen_buffer(void)
 }
 
 unsigned char *file_ptr(char *fn)
-{ long start=0, mid, end=pic_size;
-  long cmp;
+{ int start=0, mid, end=pic_size;
+  int cmp;
 
   if (fn!=NULL)
   { while (start<end)
@@ -170,7 +170,7 @@ void init_various_graph(void)
 {
   DATAFILE *d;
   PALETTE p;
-  long i;
+  int i;
 
   read_palette("DATA/PALETTE.DAT", &pal_orig);
   
@@ -192,7 +192,7 @@ void init_various_graph(void)
 
 void init_pictures(void)
 { char str[20];
-  long i, j, k;
+  int i, j, k;
   FILE *f;
 
   read_picture_file();
@@ -206,7 +206,7 @@ void init_pictures(void)
   pic_size/=sizeof(indextype);
 
   for (i=0; i<max_back*4; i++)
-  { sprintf(str, "BACK%ld", i+1);
+  { sprintf(str, "BACK%d", i+1);
     back[i]=file_ptr(str);
   }
 
@@ -220,19 +220,30 @@ void init_pictures(void)
 
   for (i=0; i<num_tanks; i++)
   { for (j=0; j<54; j++)
-    { sprintf(str, "TAN%02ld-%ld", i+1, j+1);
+    { sprintf(str, "TAN%02d-%d", i+1, j+1);
       tank[i].pic[j]=file_ptr(str);
     }
 
     for (j=0; j<5; j++)
-    { sprintf(str, "FACE%ld-%ld", i+1, j+1);
+    { sprintf(str, "FACE%d-%d", i+1, j+1);
       tank[i].face[j]=file_ptr(str);
     }
   }
 
+  /* The super cart (tank 24) has no pictures of its own, it looks like
+     the shopping cart (tank 23) */
+
+  for (j=0; j<54; j++)
+   if (tank[23].pic[j]==NULL)
+    tank[23].pic[j]=tank[22].pic[j];
+
+  for (j=0; j<5; j++)
+   if (tank[23].face[j]==NULL)
+    tank[23].face[j]=tank[22].face[j];
+
   for (i=0; i<num_wagons+1; i++)
    for (j=0; j<5; j++)
-   { sprintf(str, "WAGO%ld-%ld", i, j+1);
+   { sprintf(str, "WAGO%d-%d", i, j+1);
      train[i][j]=file_ptr(str);
    }
 
@@ -244,26 +255,26 @@ void init_pictures(void)
      sprintf(str, "_52%c%c", 'A'+(char)k, 'A'+(char)j);
      b52pics[k][1][j]=file_ptr(str);
 
-     sprintf(str, "B52B%ld-%ld", k+1, j+1);
+     sprintf(str, "B52B%d-%d", k+1, j+1);
      b52pics[k][2][j]=file_ptr(str);
    }
 
   for (i=0; i<num_turrets; i++)
    for (j=0; j<5; j++)
-   { sprintf(str, "TUR%ld-%ld", i+1, j+1);
+   { sprintf(str, "TUR%d-%d", i+1, j+1);
      ti[i].pic[j]=file_ptr(str);
    }
 
   for (i=0; i<8; i++)
    for (j=0; j<4; j++)
-   { sprintf(str, "START%ld-%ld", i+1, j+1);
+   { sprintf(str, "START%d-%d", i+1, j+1);
      pstart[i][j]=file_ptr(str);
    }
 
   for (k=0; k<2; k++)
    for (i=0; i<2; i++)
     for (j=0; j<5; j++)
-    { sprintf(str, "%cOCK%ld-%ld", k==0? 'R':'^', i+1, j+1);
+    { sprintf(str, "%cOCK%d-%d", k==0? 'R':'^', i+1, j+1);
       rock[i+k*2][j]=file_ptr(str);
     }
 
@@ -275,12 +286,12 @@ void init_pictures(void)
 
   for (i=0; i<2; i++)
    for (j = 0; j < 15; j++)
-   { sprintf(str, "%cCON%ld", i==0? 'I':'X', j+1);
+   { sprintf(str, "%cCON%d", i==0? 'I':'X', j+1);
      icons[i][j]=file_ptr(str);
    }
 
   for (i=0; i<10; i++)
-  { sprintf(str, "MAN-%ld", i+1);
+  { sprintf(str, "MAN-%d", i+1);
     man[i]=file_ptr(str);
   }
 
@@ -309,7 +320,7 @@ void init_pictures(void)
 }
 
 static inline void or_picture(unsigned char *pic, unsigned char *mask)
-{ long i;
+{ int i;
 
   if (pic!=NULL && mask!=NULL)
   { for (i=0; i<b_size*b_size; i++)
@@ -319,7 +330,7 @@ static inline void or_picture(unsigned char *pic, unsigned char *mask)
 
 void load_pictures(void)
 { static enum {DAY, NIGHT} loaded=DAY;
-  long i, j, rq;
+  int i, j, rq;
 
   rq=map.night && game.mode!=MAP? NIGHT:DAY;
 

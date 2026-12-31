@@ -5,7 +5,7 @@
 #include <tank.h>
 
 extern unsigned char *pstart[6][4];
-extern long pl_tanks[2], lose, race_laps;
+extern int pl_tanks[2], lose, race_laps;
 
 #define ply o->d.pl
 #define tnk q->d.tk
@@ -17,7 +17,7 @@ static void mwrite_player(objectstruct *o, objectstruct *ao)
 
 static void control_race(objectstruct *o)
 { objectstruct *q=o->target;
-  long i, c=ply.type&1;
+  int i, c=ply.type&1;
   char str[30];
 
   if (q==NULL || tdone(tnk.motion.dead))
@@ -56,7 +56,7 @@ static void control_race(objectstruct *o)
 	  game.end_round=tinit(300);
 	}
 	else if (ply.laps>0)
-	{ sprintf(str, "%ld MORE LAPS", ply.laps);
+	{ sprintf(str, "%d MORE LAPS", ply.laps);
 	  create_message(q, ply.laps>1? str:"FINAL LAP!", "");
 	}
       }
@@ -66,7 +66,7 @@ static void control_race(objectstruct *o)
 
 static void control_player(objectstruct *o)
 { objectstruct *q=o->target;
-  long x, y, c=ply.type&1, i;
+  int x, y, c=ply.type&1, i;
 
   if (q==NULL || tnk.shield.armor==0)
   { if (ply.lives>1 && (q==NULL || tdone(tnk.motion.dead)))
@@ -103,7 +103,7 @@ static void control_player(objectstruct *o)
   }
 }
 
-objectstruct *make_player(long x, long y, long type, long dir)
+objectstruct *make_player(int x, int y, int type, int dir)
 { objectstruct *o;
 
   o=create_object(PLAYER_TYPE, x, y, (type==2 || type==3)? 7:1, 0);
@@ -120,7 +120,7 @@ objectstruct *make_player(long x, long y, long type, long dir)
 }
 
 static void prepare_track(objectstruct *o)
-{ long x, y, i;
+{ int x, y, i;
 
   for (i=0, y=0; y<map.sy && i<25; y++)
    for (x=0; x<map.sx && i<25; x++)
@@ -155,7 +155,7 @@ static void prepare_track(objectstruct *o)
 }
 
 void prepare_player(objectstruct *o)
-{ long c=ply.type&1;
+{ int c=ply.type&1;
 
   o->funct.mwrite=mwrite_player;
 

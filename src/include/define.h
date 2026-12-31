@@ -2,7 +2,7 @@
 
 #define uchar           unsigned char
 #define ushort		unsigned short
-#define ulong		unsigned long
+#define ulong		unsigned int
 
 #define MAX_LONG	0x7fffffff
 
@@ -18,7 +18,7 @@
 
 #define b_size 		33
 
-#define num_tanks	23
+#define num_tanks	24
 #define num_wagons	8
 #define num_turrets	9
 #define num_weapon 	12

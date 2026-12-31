@@ -8,29 +8,34 @@
 #include <string.h>
 
 typedef struct
-{ char name[13];
+{ char name[64];
 } filestruct;
 
 #define list_length	20
 
-long select_from_list(char *result)
-{ long done=FALSE, fn=0, start=0, sel=0, k, s;
+static int fn, start, sel;
+static filestruct *fs;
+
+static int compare_files(const void *e1, const void *e2)
+{ return(stricmp(((filestruct *)e1)->name, ((filestruct *)e2)->name));
+}
+
+static void rewrite_menu(void)
+{ int i, y, s;
+
+  for (i=start, y=33+big_height; i<start+list_length && i<fn; i++, y+=6)
+  { s=m13_overwrite_text(125, y, 15, "%c %s", i==sel? '>':' ', fs[i].name);
+    m13_bar(125+s, y, 220-125-s, 5, 0);
+  }
+}
+
+int select_from_list(char *result)
+{ int done=FALSE, k;
   struct ffblk ffblk;
-  filestruct *fs;
   maptype mp;
 
-  static int compare_files(const void *e1, const void *e2)
-  { return(stricmp(((filestruct *)e1)->name, ((filestruct *)e2)->name));
-  }
-
-  static void rewrite_menu(void)
-  { long i, y;
-
-    for (i=start, y=33+big_height; i<start+list_length && i<fn; i++, y+=6)
-    { s=m13_overwrite_text(125, y, 15, "%c %s", i==sel? '>':' ', fs[i].name);
-      m13_bar(125+s, y, 220-125-s, 5, 0);
-    }
-  }
+  fn=0, start=0, sel=0;
+  memset(&mp, 0, sizeof(mp));
 
   write_panel();
   m13_add_bar(90, 20, 140, 160, 5);

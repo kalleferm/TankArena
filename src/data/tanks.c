@@ -370,4 +370,25 @@ tankinfotype tank[num_tanks]={
  {2, -4,-8, 4,-8, 2,-10},
  {-6,10, 6,10},
  {0,-10},
+ {1, LI_LARGE,-2,1}},
+
+/* The shopping cart of the level SUPER2: it looks like the normal one
+   (init_pictures gives it the same pictures), but it has every weapon,
+   fires them many times faster and hits much harder.
+*/
+
+{TANK,
+ {1E3, 1E5, 2E3, 1E3, 5E5, 0, 0.3, 0, 7, 1},
+ {{0,-2}, MAIN_TURRET, 0},
+ {1, 10, 120, 30000},
+ {1, FALSE, "SUPER CART"},
+ {HT_MAIN, TRUE, 0,
+  {9999, 9999, 0, 9999, 9999, 9999, 99, 9999, 9999, 99, 99, 99},
+  {4, 2, 2, 10, 25, 8, 50, 25, 25, 100, 100, 50},
+  {100, 12, 12, 70, 100, 100, 0, 10, 10, 0, 0, 0}},
+ {0},
+ {1, 0,-12},
+ {2, -4,-8, 4,-8, 2,-10},
+ {-6,10, 6,10},
+ {0,-10},
  {1, LI_LARGE,-2,1}}};

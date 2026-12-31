@@ -57,7 +57,7 @@ void m3_clear_screen(void)
        : "eax", "ecx", "edi");
 }
 
-void m3_write_shade(long x, long y, long nx, long ny)
+void m3_write_shade(int x, int y, int nx, int ny)
 {
   asm volatile ("
 	pushw %%ds
@@ -85,7 +85,7 @@ void m3_write_shade(long x, long y, long nx, long ny)
        : "eax", "ebx", "ecx", "edx", "esi", "edi");
 }
 
-void m3_write_window(long x, long y, long nx, long ny, long color)
+void m3_write_window(int x, int y, int nx, int ny, int color)
 {
   static char frame[]="…Õª∫ ∫»Õº";
 
@@ -143,7 +143,7 @@ void m3_write_window(long x, long y, long nx, long ny, long color)
        : "eax", "ebx", "ecx", "edx", "edi");
 }
 
-void m3_write_text(long x, long y, char *text, ...)
+void m3_write_text(int x, int y, char *text, ...)
 {
   char text_string[80];
   va_list arg;
@@ -171,7 +171,7 @@ void m3_write_text(long x, long y, char *text, ...)
        : "eax", "ebx", "ecx", "edx", "esi", "edi");
 }
 
-void m3_write_bar(long x, long y, long nx, long ny, long xor_color)
+void m3_write_bar(int x, int y, int nx, int ny, int xor_color)
 {
   asm volatile ("
 	pushw %%ds

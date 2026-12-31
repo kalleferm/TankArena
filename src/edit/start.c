@@ -3,7 +3,7 @@
 #include <edit.h>
 
 void player_setup_mnu(void)
-{ long i;
+{ int i;
 
   modweap_mnu[0].s=ao->d.pl.weap.active? 0:1;
 
@@ -11,7 +11,7 @@ void player_setup_mnu(void)
    weapon_mnu[i].value=&ao->d.pl.weap.nw[i>1? i+1:i];
 }
 
-void pl_new_direction(long x, long y)
+void pl_new_direction(int x, int y)
 { ao->d.pl.dir=(ao->d.pl.dir+1)&3;
 }
 
@@ -20,7 +20,7 @@ void startpos_fun(void)
   click_right=pl_new_direction;
 }
 
-void create_start(long x, long y)
+void create_start(int x, int y)
 { x=smx*b_size+x-16, y=smy*b_size+y-16;
 
   for (ao=obj; ao!=NULL; ao=ao->next)

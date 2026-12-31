@@ -5,10 +5,10 @@
 #include <string.h>
 #include <sys/segments.h>
 
-long _overwrite_text(long x, long y, long color, char *text, long ldt, unsigned char *addr, long res_x, long res_y);
-long _write_text(long x, long y, long color, char *text, long ldt, unsigned char *addr, long res_x, long res_y);
+int _overwrite_text(int x, int y, int color, char *text, int ldt, unsigned char *addr, int res_x, int res_y);
+int _write_text(int x, int y, int color, char *text, int ldt, unsigned char *addr, int res_x, int res_y);
 
-long b_overwrite_text(long x, long y, long color, char *text, ...)
+int b_overwrite_text(int x, int y, int color, char *text, ...)
 { char text_string[80];
   va_list arg;
 
@@ -18,7 +18,7 @@ long b_overwrite_text(long x, long y, long color, char *text, ...)
   return(_overwrite_text(x, y, color, text_string, _my_ds(), scr, buf_x, buf_y));
 }
 
-long b_write_text(long x, long y, long color, char *text, ...)
+int b_write_text(int x, int y, int color, char *text, ...)
 { char text_string[80];
   va_list arg;
 
@@ -28,7 +28,7 @@ long b_write_text(long x, long y, long color, char *text, ...)
   return(_write_text(x, y, color, text_string, _my_ds(), scr, buf_x, buf_y));
 }
 
-void b_bar(long x, long y, long nx, long ny, long color)
+void b_bar(int x, int y, int nx, int ny, int color)
 { if (x+nx>buf_x) nx=buf_x-x;
   if (y+ny>buf_y) ny=buf_y-y;
 
@@ -47,7 +47,7 @@ void b_bar(long x, long y, long nx, long ny, long color)
        : "eax", "ebx", "ecx", "edx", "edi");
 }
 
-void b_convert(unsigned char *conv, unsigned char *tabl, long size)
+void b_convert(unsigned char *conv, unsigned char *tabl, int size)
 { asm volatile ("
   0:	   
 	movb (%%edi), %%al

@@ -5,20 +5,20 @@
 
 typedef struct partstr
 { struct partstr *next, *prev;
-  long type, pic;
+  int type, pic;
   float x, y, a, d;
-  long v, count;
-  long nsmoke;
+  int v, count;
+  int nsmoke;
 } partsstruct;
 
 typedef struct
-{ long str_tnk;
-  long str_wall;
-  long numpart;
-  long min_d, rand_d;
-  long min_v, rand_v;
-  long pic, rand_pic;
-  long smokes;
+{ int str_tnk;
+  int str_wall;
+  int numpart;
+  int min_d, rand_d;
+  int min_v, rand_v;
+  int pic, rand_pic;
+  int smokes;
 } partsproperties;
 
 static partsproperties pp[]={{0, 0, 10, 10, 40, 30, 60, 0, 1, FALSE},
@@ -27,7 +27,7 @@ static partsproperties pp[]={{0, 0, 10, 10, 40, 30, 60, 0, 1, FALSE},
 			     {0, 0, 10, 50, 20, 30, 20, PARTS, 6, TRUE}};
 
 static partsstruct *parts=NULL;
-long max_parts=1000;
+int max_parts=1000;
 
 static void add_parts_to_list(partsstruct *p)
 { max_parts--;
@@ -69,9 +69,9 @@ void clear_parts(void)
   }
 }
 
-void create_parts(long type, long x, long y)
+void create_parts(int type, int x, int y)
 { partsstruct *p;
-  long i;
+  int i;
 
   for (i=0; i<pp[type].numpart; i++)
    if (max_parts>0)
@@ -91,7 +91,7 @@ void create_parts(long type, long x, long y)
 }
 
 void control_parts(void)
-{ long x, y, x2, y2;
+{ int x, y, x2, y2;
   partsstruct *p, *np;
 
   for (p=parts; p!=NULL; p=np)
@@ -116,7 +116,7 @@ void control_parts(void)
 
 void write_parts(void)
 { partsstruct *p;
-  long x, y;
+  int x, y;
 
   for (p=parts; p!=NULL; p=p->next)
   { x=pround(p->x)-ssx, y=pround(p->y)-ssy;
@@ -128,7 +128,7 @@ void write_parts(void)
        break;
 
       default:
-       b_add_layer(x-16, y-16, eff[p->pic+4-(long)(p->d*5/(pp[p->type].min_d+pp[p->type].rand_d))].ptr);
+       b_add_layer(x-16, y-16, eff[p->pic+4-(int)(p->d*5/(pp[p->type].min_d+pp[p->type].rand_d))].ptr);
        break;
     }
   }

@@ -135,7 +135,7 @@ smartmenu	 struct_mnu[]={{-1, "SELECT (SPACEBAR)", NULL, select_fun},
 			     {-1, "DESTROYER", NULL, createdest_fun, NOT_IN_SHAREWARE},
 			     {-1, "ENFORCER", NULL, createenf_fun, NOT_IN_SHAREWARE},
 			     {-1, "PRODUCT", NULL, createprod_fun, NOT_IN_SHAREWARE},
-			     {NULL}},
+			     {-1, NULL}},
 
 		 addobj_mnu[]={{-1, "TANK", addtank_mnu, NULL},
 			       {-1, "TRAIN", addtrain_mnu, NULL},

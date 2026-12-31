@@ -15,10 +15,10 @@ void init_graph(void)
   set_palette(pal);
 }
 
-void draw_line(long x1, long y1, long x2, long y2, long color)
+void draw_line(int x1, int y1, int x2, int y2, int color)
 {
   float dx=x2-x1, dy=y2-y1, x, y;
-  long d;
+  int d;
 
   d=distance(dx, dy)/5;
 
@@ -28,10 +28,10 @@ void draw_line(long x1, long y1, long x2, long y2, long color)
   x=x1-ssx+16, y=y1-ssy+16;
 
   for (; d>=0; d--, x+=dx, y+=dy)
-   b_pixel((long)x, (long)y, color);
+   b_pixel((int)x, (int)y, color);
 }
 
-void draw_circle(long x, long y, long r, long color)
+void draw_circle(int x, int y, int r, int color)
 {
   float t;
 
@@ -39,6 +39,6 @@ void draw_circle(long x, long y, long r, long color)
   { x-=ssx-16, y-=ssy-16;
 
     for (t=0; t<2*PI; t+=(float)5/r)
-     b_pixel((long)(x+r*cos(t)), (long)(y-r*sin(t)), color);
+     b_pixel((int)(x+r*cos(t)), (int)(y-r*sin(t)), color);
   }
 }

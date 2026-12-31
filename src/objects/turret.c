@@ -16,9 +16,9 @@ turretinfo ti[num_turrets]={{150, 5, 200, 3, FALSE, HT_MAIN, {1, 0,-15}},
 			    {150, 5, 200, 1, FALSE, HT_MAIN, {1, 0,-7}},
 			    {150, 5, 200, 1, FALSE, HT_MAIN, {2, -2,-6, 2,-6}}};
 
-static objectstruct *closest_tank(char shootat, long x, long y)
+static objectstruct *closest_tank(char shootat, int x, int y)
 { objectstruct *o, *c=NULL;
-  long r=10000, r2;
+  int r=10000, r2;
 
   for (o=obj; o!=NULL; o=o->next)
   { if (o->type!=TANK_TYPE) continue;
@@ -87,7 +87,7 @@ static void mwrite_turret(objectstruct *o, objectstruct *ao)
 
 static void control_turret(objectstruct *o)
 { objectstruct *target;
-  long dir, x=o->x, y=o->y;
+  int dir, x=o->x, y=o->y;
 
   if (o->owner==NULL && strength[0][0][((x+16)/b_size)+map.sx*((y+16)/b_size)]==0)
   { remove_object(o);
@@ -127,7 +127,7 @@ static void control_turret(objectstruct *o)
   }
 }
 
-objectstruct *make_turret(long x, long y, long dir, long h, long type, objectstruct *owner)
+objectstruct *make_turret(int x, int y, int dir, int h, int type, objectstruct *owner)
 { objectstruct *o;
 
   o=create_object(TURRET_TYPE, x, y, h, 0);

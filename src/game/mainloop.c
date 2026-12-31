@@ -9,13 +9,13 @@
 
 #define tnk o->d.tk
 
-extern long num_objects, grab;
+extern int num_objects, grab;
 
-long active_page=0, win_size=0, show_radar = TRUE;
+int active_page=0, win_size=0, show_radar = TRUE;
 gameinfo game;
 
 void game_control(void)
-{ static long np=tnow;
+{ static int np=tnow;
 
   twait(np);
   np=tinit(2);
@@ -35,8 +35,8 @@ void game_control(void)
 #define o game.tk[tn]
 
 void write_screen(void)
-{ long i, x, y, start_x, start_y, nw = game.mode==SINGLE? 1:2;
-  static long count=0, frames=0;
+{ int i, x, y, start_x, start_y, nw = game.mode==SINGLE? 1:2;
+  static int count=0, frames=0;
   static float speed=0;
   char *p;
 
@@ -98,8 +98,7 @@ void write_screen(void)
       } else frames++;
 
       b_write_text(3, 24, cmap[15], "FRR: %.1f", speed);
-      b_write_text(3, 30, cmap[15], "MEM: %ld", _go32_dpmi_remaining_physical_memory());
-      b_write_text(3, 36, cmap[15], "OBJ: %ld", num_objects);
+      b_write_text(3, 36, cmap[15], "OBJ: %d", num_objects);
     }
 
     blit(scrbuf, screen, 0, 0, start_x, active_page*res_y+start_y, buf_x, buf_y);

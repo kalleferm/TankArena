@@ -52,7 +52,7 @@ static void control_goal(objectstruct *o)
   }
 }
 
-objectstruct *make_goal(long x, long y)
+objectstruct *make_goal(int x, int y)
 { objectstruct *o;
 
   o=create_object(GOAL_TYPE, x, y, 24, 0);

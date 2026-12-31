@@ -13,7 +13,7 @@
 
 unsigned char *train[num_wagons+1][5];
 
-long smoke[]={0,-11};
+int smoke[]={0,-11};
 
 static void write_train(objectstruct *o)
 { b_add_layer_d(o->x-ssx, o->y-ssy, trn.motion.dir, train[trn.info.picture]);
@@ -29,8 +29,8 @@ static void mwrite_train(objectstruct *o, objectstruct *ao)
   }
 }
 
-static void change_speed(objectstruct *o, long nv)
-{ long dc, v=trn.motion.v;
+static void change_speed(objectstruct *o, int nv)
+{ int dc, v=trn.motion.v;
 
   trn.motion.v=nv;
 
@@ -45,7 +45,7 @@ static void change_speed(objectstruct *o, long nv)
   trn.motion.count=timer-dc;
 }
 
-static void setup_new_rails(objectstruct *o, long srx, long sry)
+static void setup_new_rails(objectstruct *o, int srx, int sry)
 { if (srx<0) srx=map.sx-1;
   if (srx>=map.sx) srx=0;
   if (sry<0) sry=map.sy-1;
@@ -207,8 +207,8 @@ static void setup_new_rails(objectstruct *o, long srx, long sry)
 }
 
 static void control_train(objectstruct *o)
-{ long v=trn.motion.v, dir=trn.rails.dir, tdir=trn.motion.dir;
-  long d, dc, cc, c1=timer, c2=trn.motion.count, bx, by;
+{ int v=trn.motion.v, dir=trn.rails.dir, tdir=trn.motion.dir;
+  int d, dc, cc, c1=timer, c2=trn.motion.count, bx, by;
   float a=0, a2, x=0, y=0;
 
   if (o->type!=TRAIN_TYPE && o->type!=WAGON_TYPE)
@@ -314,7 +314,7 @@ static void control_train(objectstruct *o)
    control_train(rearp);
 }
 
-static void hit_train(objectstruct *o, long power, long type)
+static void hit_train(objectstruct *o, int power, int type)
 { o->d.tr.gen.armor-=power;
 
   if (o->d.tr.gen.armor<=0)
@@ -322,7 +322,7 @@ static void hit_train(objectstruct *o, long power, long type)
 }
 
 static void remove_train(objectstruct *o)
-{ long i;
+{ int i;
 
   if (trn.info.turret!=NULL)
    remove_object(trn.info.turret);
@@ -343,7 +343,7 @@ static void remove_train(objectstruct *o)
 }
 
 void train_change(objectstruct *o)
-{ long x=trn.info.x, y=trn.info.y;
+{ int x=trn.info.x, y=trn.info.y;
 
   switch(trn.motion.dir)
   { case 0:
@@ -396,7 +396,7 @@ void train_change(objectstruct *o)
    trn.info.turret->x=o->x, trn.info.turret->y=o->y;
 }
 
-objectstruct *make_train(long x, long y, long type, objectstruct *f)
+objectstruct *make_train(int x, int y, int type, objectstruct *f)
 { objectstruct *o;
 
   o=create_object(type==0? TRAIN_TYPE:WAGON_TYPE, x, y, 1, 12);

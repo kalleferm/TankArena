@@ -4,7 +4,7 @@
 
 /******************** STRUCT GOALS SUB FUNCTIONS *****************************/
 
-void increase_goal10(long x, long y)
+void increase_goal10(int x, int y)
 { x=smx+x/b_size;
   y=smy+y/b_size;
 
@@ -14,7 +14,7 @@ void increase_goal10(long x, long y)
    mapm.g[x+map.sx*y]=100;
 }
 
-void decrease_goal10(long x, long y)
+void decrease_goal10(int x, int y)
 { x=smx+x/b_size;
   y=smy+y/b_size;
 
@@ -30,7 +30,7 @@ void goal_fun10(void)
   write_left_fun=write_left_with_struct_goals;
 }
 
-void increase_goal1(long x, long y)
+void increase_goal1(int x, int y)
 { x=smx+x/b_size;
   y=smy+y/b_size;
 
@@ -40,7 +40,7 @@ void increase_goal1(long x, long y)
    mapm.g[x+map.sx*y]=100;
 }
 
-void decrease_goal1(long x, long y)
+void decrease_goal1(int x, int y)
 { x=smx+x/b_size;
   y=smy+y/b_size;
 
@@ -58,9 +58,9 @@ void goal_fun1(void)
 
 /******************** OBJECT GOALS SUB FUNCTIONS *****************************/
 
-objectstruct *closest_goal(long x, long y)
+objectstruct *closest_goal(int x, int y)
 { objectstruct *o, *f=NULL;
-  long d1=20, d2;
+  int d1=20, d2;
 
   x+=smx*b_size;
   y+=smy*b_size;
@@ -85,7 +85,7 @@ objectstruct *closest_goal(long x, long y)
   return(f);
 }
 
-void increase_ogoal10(long x, long y)
+void increase_ogoal10(int x, int y)
 { if ((ao=closest_goal(x, y))==NULL)
    return;
 
@@ -97,7 +97,7 @@ void increase_ogoal10(long x, long y)
   ao=NULL;
 }
 
-void decrease_ogoal10(long x, long y)
+void decrease_ogoal10(int x, int y)
 { if ((ao=closest_goal(x, y))==NULL)
    return;
 
@@ -115,7 +115,7 @@ void ogoal_fun10(void)
   write_left_fun=write_left_with_obj_goals;
 }
 
-void increase_ogoal1(long x, long y)
+void increase_ogoal1(int x, int y)
 { if ((ao=closest_goal(x, y))==NULL)
    return;
 
@@ -127,7 +127,7 @@ void increase_ogoal1(long x, long y)
   ao=NULL;
 }
 
-void decrease_ogoal1(long x, long y)
+void decrease_ogoal1(int x, int y)
 { if ((ao=closest_goal(x, y))==NULL)
    return;
 

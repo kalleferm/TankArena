@@ -9,9 +9,9 @@
 
 extern PALETTE pal_orig, night_pal_orig;
 
-long nuke_total, palette_update, gamcor = 0;
+int nuke_total, palette_update, gamcor = 0;
 
-static long fading=FALSE, fade_timer, fade_dir;
+static int fading=FALSE, fade_timer, fade_dir;
 static PALETTE fade_pal;
 static float fade_status;
 static const float gam[]={1.8, 1.4, 1.1, 1.0, 0.8, 0.6, 0.4};
@@ -51,9 +51,9 @@ void start_fade_in(PALETTE *p)
   }
 }
 
-long do_fade_step(void)
+int do_fade_step(void)
 { PALETTE p;
-  long j;
+  int j;
 
   if (fading)
   {
@@ -79,7 +79,7 @@ long do_fade_step(void)
   return(fading || fade_status>0);
 }		 
 
-void rotate_palette(PALETTE p, long s, long e)
+void rotate_palette(PALETTE p, int s, int e)
 {
   short r, g, b;
   int i;
@@ -100,9 +100,9 @@ void rotate_palette(PALETTE p, long s, long e)
 
 void palette_effects(void)
 {
-  static long water=tnow, rolling=tnow, teleport=tnow, glow=tnow, lava=tnow;
+  static int water=tnow, rolling=tnow, teleport=tnow, glow=tnow, lava=tnow;
   PALETTE p, *q=map.night? &night_pal:&pal;
-  long i;
+  int i;
   
   if (fading) return;
 
@@ -148,7 +148,7 @@ void palette_effects(void)
 static void correct_pal(PALETTE d, PALETTE s)
 {
   float g = gam[gamcor+3];
-  long i;
+  int i;
 
   for (i=0; i<256; i++)
   {

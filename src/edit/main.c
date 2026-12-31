@@ -6,14 +6,14 @@
 
 /*************************** LOCAL VARIABLES *********************************/
 
-void (*click_left)(long x, long y);
-void (*click_right)(long x, long y);
+void (*click_left)(int x, int y);
+void (*click_right)(int x, int y);
 void (*kb_control_fun)(void);
 void (*write_left_fun)(void);
 
 objectstruct *ao, *prev_wagon;
-long exit_edit, stx, sty, smx, smy, s_pic, sel_x, sel_y, start_x=0, start_y=0;
-char edit_map_name[9]="DEFAULT";
+int exit_edit, stx, sty, smx, smy, s_pic, sel_x, sel_y, start_x=0, start_y=0;
+char edit_map_name[21]="DEFAULT";
 
 smartmenu *active_mnu;
 updownmenu *updown_mnu;
@@ -21,7 +21,7 @@ structtype *st;
 
 /*************************** MOUSE CONTROL ***********************************/
 
-void write_marker(long x, long y)
+void write_marker(int x, int y)
 { m13_xpixel(x-1, y, 15);
   m13_xpixel(x+1, y, 15);
   m13_xpixel(x, y-1, 15);
@@ -36,8 +36,8 @@ void write_marker(long x, long y)
   m13_xpixel(x, y+3, 15);
 }
 
-void show_marker(long x, long y)
-{ static long lx=-1, ly=-1;
+void show_marker(int x, int y)
+{ static int lx=-1, ly=-1;
 
   if (x==lx && y==ly)
    return;
@@ -51,7 +51,7 @@ void show_marker(long x, long y)
   lx=x, ly=y;
 }
 
-void show_location(long x, long y)
+void show_location(int x, int y)
 { static int erase=TRUE;
 
   if (x<199 && y<199)
@@ -74,7 +74,7 @@ void copy_buffer_to_left(void)
 }
 
 void write_left(void)
-{ long x, y, x2, y2, i;
+{ int x, y, x2, y2, i;
 
   set_window_size(6*b_size, 6*b_size);
 
@@ -100,7 +100,7 @@ void write_left_bare(void)
 }
 
 void write_left_with_block(void)
-{ long x, y, x2, y2;
+{ int x, y, x2, y2;
 
   write_left();
 
@@ -112,7 +112,7 @@ void write_left_with_block(void)
 }
 
 void write_left_with_men(void)
-{ long x, y, x2, y2;
+{ int x, y, x2, y2;
   char str[10];
 
   write_left();
@@ -143,7 +143,7 @@ void write_left_with_men(void)
 }
 
 void write_left_with_struct_goals(void)
-{ long i, x, y, x2, y2, gcg=0, gcb=0;
+{ int i, x, y, x2, y2, gcg=0, gcb=0;
   char str[10];
 
   write_left();
@@ -157,13 +157,13 @@ void write_left_with_struct_goals(void)
      b_write_text(x+17-strlen(str)*3, y+13, 15, str);
    }
 
-  b_write_text(0, 0, 15, "GOOD: %ld, EVIL: %ld", gcg, gcb);
+  b_write_text(0, 0, 15, "GOOD: %d, EVIL: %d", gcg, gcb);
 
   copy_buffer_to_left();
 }
 
 void write_left_with_obj_goals(void)
-{ long gcg=0, gcb=0;
+{ int gcg=0, gcb=0;
   objectstruct *o;
   char str[10];
 
@@ -180,18 +180,18 @@ void write_left_with_obj_goals(void)
      case GOAL_TYPE:
       if (o->gc>0) gcg+=o->gc; else gcb-=o->gc;
 
-      sprintf(str, "%ld", o->gc);
+      sprintf(str, "%d", o->gc);
       b_write_text(o->x-ssx+17-strlen(str)*3, o->y-ssy+13, 15, str);
       break;
    }
 
-  b_write_text(0, 0, 15, "GOOD: %ld, EVIL: %ld", gcg, gcb);
+  b_write_text(0, 0, 15, "GOOD: %d, EVIL: %d", gcg, gcb);
 
   copy_buffer_to_left();
 }
 
 void write_left_with_bonus(void)
-{ long i, x, y, x2, y2;
+{ int i, x, y, x2, y2;
 
   write_left();
 
@@ -204,7 +204,7 @@ void write_left_with_bonus(void)
 }
 			
 void write_struct_left(void)
-{ long x, y, x2, y2, i, s;
+{ int x, y, x2, y2, i, s;
 
   buf_x=6*b_size, buf_y=6*b_size;
 
@@ -267,7 +267,7 @@ void write_struct_left(void)
 /*************************** KEYBOARD CONTROL ********************************/
 
 void kb_map_control(void)
-{ long change=FALSE;
+{ int change=FALSE;
   unsigned k;
 
   do
@@ -372,7 +372,7 @@ void kb_map_control(void)
 }
 
 void kb_struct_control(void)
-{ long change=FALSE;
+{ int change=FALSE;
   unsigned k;
 
   do
@@ -450,16 +450,25 @@ void kb_struct_control(void)
 
 /*************************** SMART MENU CONTROL ******************************/
 
+/* The menu below the selected line of a menu, there is no selected line
+   when s is -1.
+*/
+
+static smartmenu *sub_menu(smartmenu *m)
+{
+  return(m[0].s<0? NULL:m[m[0].s].menu);
+}
+
 void write_smart_menu(void)
 { updownmenu *u=updown_mnu;
   smartmenu *m=active_mnu;
-  long i, x, y, s, c;
+  int i, x, y, s, c;
 
   show_marker(-1, -1);
 
-  for (x=size_x+4, y=4, i=0; i!=-1 && m!=NULL; x+=3, i=m[0].s, m=m[i].menu)
+  for (x=size_x+4, y=4, i=0; i!=-1 && m!=NULL; x+=3, i=m[0].s, m=sub_menu(m))
    for (i=0; m[i].name!=NULL; i++, y+=6)
-   { if (m[m[0].s].menu!=NULL || u!=NULL)
+   { if (sub_menu(m)!=NULL || u!=NULL)
        if (m[0].s!=i) c=7; else c=31;
      else
        if (m[0].s!=i) c=15; else c=47;
@@ -530,7 +539,7 @@ void write_smart_menu(void)
 
 void execute_smart_menu(void)
 { smartmenu *m;
-  long i;
+  int i;
 
   click_left=NULL, click_right=NULL, updown_mnu=NULL;
   write_left_fun=write_left_bare, kb_control_fun=kb_map_control;
@@ -540,12 +549,12 @@ void execute_smart_menu(void)
       m[i].fun();
 }
 
-void control_smart_menu(long b, long s)
+void control_smart_menu(int b, int s)
 { smartmenu *m=active_mnu;
   updownmenu *u=updown_mnu;
-  long i, j=0;			    
+  int i, j=0;			    
 
-  for (i=0; i!=-1 && m!=NULL; i=m[0].s, m=m[i].menu)
+  for (i=0; i!=-1 && m!=NULL; i=m[0].s, m=sub_menu(m))
    for (i=0; m[i].name!=NULL; i++)
     if (j==s && m!=NULL && i!=-1)
     {
@@ -582,7 +591,7 @@ void control_smart_menu(long b, long s)
 void load_structs(void)
 { char ffn[MAX_PATH];
   FILE *data;
-  long x, y;
+  int x, y;
 
   sprintf(ffn, "DATA/MAP_%d.DAT", map.background);
 
@@ -619,7 +628,7 @@ void save_structs(void)
 
 void edit_map(void)
 {
-  long x, y, b1, b2=0;
+  int x, y, b1, b2=0;
 
   active_mnu=edit_mnu, smx=0, smy=0, stx=0, sty=0;
   sel_x=0, sel_y=0, updown_mnu=NULL, game.mode=MAP;

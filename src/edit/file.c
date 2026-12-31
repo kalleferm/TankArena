@@ -3,15 +3,15 @@
 #include <edit.h>
 
 void create_fun(void)
-{ long x, y, i, t1, t2, t3, t4, nx=50, ny=50;
+{ int x, y, i, t1, t2, t3, t4, nx=50, ny=50;
   char dimx[4]="50", dimy[4]="50";
 
   if (!read_string("ENTER X SIZE: ", dimx, 3) ||
       !read_string("ENTER Y SIZE: ", dimy, 3))
    return;
 
-  sscanf(dimx, "%ld", &nx);
-  sscanf(dimy, "%ld", &ny);
+  sscanf(dimx, "%d", &nx);
+  sscanf(dimy, "%d", &ny);
  
   nx=(nx+3)&0xfffffffc;
   ny=(ny+3)&0xfffffffc;

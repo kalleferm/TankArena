@@ -16,7 +16,7 @@ void enforcer_setup_mnu(void)
   enfweap_mnu[0].s = e.weapon;
 }
 
-void create_enforcer(long x, long y)
+void create_enforcer(int x, int y)
 {
   ao = make_enforcer(smx*b_size+x-16, smy*b_size+y-16);
 

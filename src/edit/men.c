@@ -2,8 +2,8 @@
 
 #include <edit.h>
 
-void incman_fun(long x, long y)
-{ long type;
+void incman_fun(int x, int y)
+{ int type;
 
   x=smx+x/b_size, y=smy+y/b_size;
 
@@ -27,7 +27,7 @@ void incman_fun(long x, long y)
   mapm.man[0][x+map.sx*y]=type;
 }
 
-void decman_fun(long x, long y)
+void decman_fun(int x, int y)
 { x=smx+x/b_size, y=smy+y/b_size;
 
   if (mapm.man[1][x+map.sx*y]>0)

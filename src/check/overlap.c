@@ -5,8 +5,8 @@
 
 #define tnk o->d.tk
 
-long overlap(objectstruct *o, uchar *t, long x, long y, long *bx, long *by)
-{ long sx, sy, ov=0;
+int overlap(objectstruct *o, uchar *t, int x, int y, int *bx, int *by)
+{ int sx, sy, ov=0;
 
   sx=(x+b_size)/b_size-1, x=(x+b_size)%b_size;
   sy=(y+b_size)/b_size-1, y=(y+b_size)%b_size;

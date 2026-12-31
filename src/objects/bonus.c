@@ -103,13 +103,13 @@ void pickup_bonus(objectstruct *o, objectstruct *b)
   remove_object(b);
 }
 
-static void hit_bonus(objectstruct *o, long power, long type)
+static void hit_bonus(objectstruct *o, int power, int type)
 { create_effect(o->x, o->y, 2, EXPLOSION);
 
   remove_object(o);
 }
 
-static void make_bonus(long x, long y, long type)
+static void make_bonus(int x, int y, int type)
 { objectstruct *o;
 
   if (type>=0)
@@ -123,7 +123,7 @@ static void make_bonus(long x, long y, long type)
 }
 
 void create_all_bonusses(void)
-{ long x, y;
+{ int x, y;
 
   if (!map.random_bonus)
    for (x=0; x<map.sx; x++)
@@ -132,8 +132,8 @@ void create_all_bonusses(void)
       make_bonus(x, y, mapm.b[x+map.sx*y]);
 }
 
-void create_bonus(long x, long y)
-{ long type;
+void create_bonus(int x, int y)
+{ int type;
 
   if (map.random_bonus)
   { type=rnd(10000);

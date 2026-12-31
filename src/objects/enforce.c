@@ -14,7 +14,7 @@ static void mwrite_enforcer(objectstruct *o, objectstruct *ao)
 static void control_enforcer(objectstruct *o)
 {
   objectstruct *p;
-  long w;
+  int w;
 
   for (p = obj; p != 0; p = p->next)
     if (p->type == TANK_TYPE && t.contr.computer &&
@@ -40,7 +40,7 @@ static void control_enforcer(objectstruct *o)
       }
 }
 
-objectstruct *make_enforcer(long x, long y)
+objectstruct *make_enforcer(int x, int y)
 {
   objectstruct *o;
 

@@ -1,7 +1,7 @@
 /****************************** TURRET *************************************/
 
 typedef struct
-{ long delay, power, radius, shootat, fixed, shootwith, loc[5];
+{ int delay, power, radius, shootat, fixed, shootwith, loc[5];
   uchar *pic[5];
 } turretinfo;
 
@@ -11,7 +11,7 @@ typedef struct
 
 typedef struct
 { char this_mission_code[22], next_mission_code[22];
-  long sx, sy, mission_text[4];
+  int sx, sy, mission_text[4];
   short random_bonus;
   char background;
   char public_pwd;
@@ -42,24 +42,24 @@ typedef short *strengthtype[2][3];
 
 typedef struct
 { char name[12];
-  long addr;
+  int addr;
 } indextype;
 
 #pragma pack()
 
 typedef struct
 { char *name;
-  long night_vis;
+  int night_vis;
   uchar *ptr;
 } internaltype;
 
 typedef struct
 { char *name[3];
-  long str[3];
-  long exptype;
+  int str[3];
+  int exptype;
   float speed;
-  long linked;
-  long type;
+  int linked;
+  int type;
   uchar *ptr[3];
 } pictureinfotype;
 
@@ -68,14 +68,14 @@ typedef struct
 typedef struct
 { char *name;
   unsigned delay;
-  long night_vis;
+  int night_vis;
   enum {NEXT, END} next;
   uchar *ptr;
 } effectstype;
 
 typedef struct effectctrl
 { struct effectctrl *prev, *next;
-  long x, y, h, pn, done;
+  int x, y, h, pn, done;
 } effectstruct;
 
 /****************************** TANK ***************************************/
@@ -85,35 +85,35 @@ typedef struct
 
   struct
   { float mass, acc, ff_0, ff_v, fs_0, fs_v, crash, lift;
-    long rotation, change;
+    int rotation, change;
   } motion;
 
   struct
-  { long loc[2];
+  { int loc[2];
     enum {MAIN_STATIC, MAIN_TURRET, MAIN_ROTATE} main_static;
-    long auto_rotation;
+    int auto_rotation;
   } turret;
 
   struct
-  { long h, r, armor, max_fuel;
+  { int h, r, armor, max_fuel;
   } props;
 
   struct
-  { long crash;
-    long smoke;
+  { int crash;
+    int smoke;
     char *name;
   } general;
 
   struct
-  { long main, flame, initial_weap;
-    long num[num_weapon], speed[num_weapon], power[num_weapon];
+  { int main, flame, initial_weap;
+    int num[num_weapon], speed[num_weapon], power[num_weapon];
   } weap;
 
   struct
-  { long wave_delay;
+  { int wave_delay;
   } computer;
 
-  long main_gun[9], chain_gun[9], smoke[4], rocket[2], light[13];
+  int main_gun[9], chain_gun[9], smoke[4], rocket[2], light[13];
 
   uchar *pic[54], *face[5];
 
@@ -123,66 +123,66 @@ typedef struct
 
 typedef struct
 { tankinfotype *tank;
-  long tank_num;
+  int tank_num;
 
   struct
   { float vx, vy, vz, fuel, ns;
-    long v, dir, ldir, overlap, select, vcount, acount;
-    long ndir, nldir, nfuel, boost, smoke, rotate, nhit, nh, dead;
+    int v, dir, ldir, overlap, select, vcount, acount;
+    int ndir, nldir, nfuel, boost, smoke, rotate, nhit, nh, dead;
   } motion;
 
   struct
-  { long unused1, unused2, unused3, unused4;
-    long attack_at, attack_tanks, attack_goals;
-    long fire_delay, wave_delay, wave;
-    long activator, active, activation_rad, stay_active;
-    long crashed, crashed2;
-    long target_x, target_y, new_target, target_way;
-    long last_dir, last_dir_active;
+  { int unused1, unused2, unused3, unused4;
+    int attack_at, attack_tanks, attack_goals;
+    int fire_delay, wave_delay, wave;
+    int activator, active, activation_rad, stay_active;
+    int crashed, crashed2;
+    int target_x, target_y, new_target, target_way;
+    int last_dir, last_dir_active;
   } computer;
 
   struct
-  { long type, current;
+  { int type, current;
     struct
-    { long x, y;
+    { int x, y;
     } point[10];
   } way;
 
   struct
-  { long id, num, computer, good, left, right, up, down;
-    long fire, shield, disable;
+  { int id, num, computer, good, left, right, up, down;
+    int fire, shield, disable;
   } contr;
 
   struct
-  { long count, ncount, flash, nflash;
+  { int count, ncount, flash, nflash;
   } invis;
 
   struct
-  { long armor, power, pcount, icount, invun, ruin;
+  { int armor, power, pcount, icount, invun, ruin;
   } shield;
 
   struct
-  { long w, chf, activegun, extragun, nw[num_weapon], reload;
-    long nf, nws, nm, power[num_weapon];
+  { int w, chf, activegun, extragun, nw[num_weapon], reload;
+    int nf, nws, nm, power[num_weapon];
   } weap;
 
   struct
-  { long x, y, vx, vy, active, fired;
+  { int x, y, vx, vy, active, fired;
   } lock;
 
   struct
-  { long nw, old, smokes, in_base, neffect, nsmoke, flags;
+  { int nw, old, smokes, in_base, neffect, nsmoke, flags;
   } und;
 
   struct
   { char line[2][30];
-    long count, end;
+    int count, end;
   } msg;
 
   struct
-  { long lava_hit;
-    long light_on;
-    long destroy_wreck;
+  { int lava_hit;
+    int light_on;
+    int destroy_wreck;
   } last_min;
 
 } tankstruct;
@@ -194,9 +194,9 @@ typedef struct
 typedef unsigned keytype[2][10];
 
 typedef struct
-{ long sensitivity;
+{ int sensitivity;
   unsigned but[4];
-  long x_min, x_mid, x_max, y_min, y_mid, y_max;
+  int x_min, x_mid, x_max, y_min, y_mid, y_max;
 } joytype[2];
 
 /****************************** OBJECTS ************************************/
@@ -204,34 +204,34 @@ typedef struct
 #pragma pack(1)
 
 typedef struct
-{ long v, count, dir, armor, bomb, light, nb, nh, nv, nexp, nl;
+{ int v, count, dir, armor, bomb, light, nb, nh, nv, nexp, nl;
 } b52struct;
 
 typedef struct
 { float dist;
-  long v, count, target_x, target_y, angle, power, smoke;
+  int v, count, target_x, target_y, angle, power, smoke;
 } rocketstruct;
 
 typedef struct
-{ long count, target_x, target_y, type, bullets, dir;
-  long power, select, ns, fire;
+{ int count, target_x, target_y, type, bullets, dir;
+  int power, select, ns, fire;
 } manstruct;
 
 typedef struct
 { enum {LIGHT_MINE, HEAVY_MINE} type;
-  long active, power;
+  int active, power;
 } minestruct;
 
 typedef struct
-{ long count, nuke_count, next;
+{ int count, nuke_count, next;
 } abombstruct;
 
 typedef struct
-{ long type;
+{ int type;
 } bonusstruct;
 
 typedef struct
-{ long type, dir, nd, delay, power, radius, shootat, fixed, activegun, wait;
+{ int type, dir, nd, delay, power, radius, shootat, fixed, activegun, wait;
   ushort forbid_dir;
 } turretstruct;
 
@@ -239,107 +239,107 @@ typedef enum {RAILS_HORIZ, RAILS_VERT, RAILS_CIRCLE} railstype;
 
 typedef struct
 { struct
-  { long v, count, dir;
+  { int v, count, dir;
   } motion;
 
   struct
-  { long armor, nsmoke, nv;
+  { int armor, nsmoke, nv;
   } gen;
 
   struct
   { struct object *front, *rear, *turret;
-    long x, y, picture;
+    int x, y, picture;
   } info;
 
   struct
   { float start;
     railstype type;
-    long dir, srx, sry;
+    int dir, srx, sry;
   } rails;
 
   struct
   { railstype type;
-    long dir, srx, sry;
+    int dir, srx, sry;
   } end;
 
 } trainstruct;
 
 typedef struct
-{ long type, dir, lives, laps, last_chk, num_chk;
+{ int type, dir, lives, laps, last_chk, num_chk;
 
   struct
   { short dir, x, y, passed;
   } chk[25];
 
   struct
-  { long active;
-    long nw[num_weapon];
+  { int active;
+    int nw[num_weapon];
   } weap;
 
 } playerstruct;
 
 typedef struct
-{ long x, y;
+{ int x, y;
 } warpstruct;
 
 typedef struct
-{ long expl, nexpl;
+{ int expl, nexpl;
 } mortarstruct;
 
 typedef struct
-{ long type;
-  long num;
+{ int type;
+  int num;
 } flagstruct;
  
 typedef struct
-{ long type;
-  long price;
+{ int type;
+  int price;
 } productstruct;
 
 typedef struct
-{ long x, y;
-  long lock_activate;
-  long lock_target;
+{ int x, y;
+  int lock_activate;
+  int lock_target;
 
-  long activation_range;
+  int activation_range;
 
 } lockstruct;
 
 typedef struct
-{ long r, who;
+{ int r, who;
 } goalstruct;
 
 typedef struct
-{ long nh, nexp, expl;
+{ int nh, nexp, expl;
 } bombstruct;
 
 typedef struct
 {
-  long r;
-  long immediate;
-  long what;
+  int r;
+  int immediate;
+  int what;
 } destroyerstruct;
 
 typedef struct
 {
-  long r;
-  long enf_good;
-  long enf_evil;
-  long weapon;
-  long fire;
-  long change;
-  long delay;
-  long done;
+  int r;
+  int enf_good;
+  int enf_evil;
+  int weapon;
+  int fire;
+  int change;
+  int delay;
+  int done;
 } enforcerstruct;
 
 typedef struct
 {
   float vx;
-  long count, img, nimg;
+  int count, img, nimg;
 } zeppelinstruct;
 
 typedef struct object
-{ long id;
+{ int id;
 
   struct object *this_structure, *target, *owner;
   struct object *prev, *next;
@@ -348,12 +348,12 @@ typedef struct object
   { void (*control)(struct object *o);
     void (*write)(struct object *o);
     void (*mwrite)(struct object *o, struct object *ao);
-    void (*hit)(struct object *o, long power, long type);
+    void (*hit)(struct object *o, int power, int type);
     void (*remove)(struct object *o);
     void (*light)(struct object *o);
   } funct;
 
-  long type, x, y, h, r, gc;
+  int type, x, y, h, r, gc;
   float fx, fy, fh;
 
   union
@@ -385,7 +385,7 @@ typedef struct object
 /****************************** BULLETS ************************************/
 
 typedef struct
-{ long explosion, kind;
+{ int explosion, kind;
 } hitinfotype;
 
 /****************************** GENERAL ************************************/
@@ -393,9 +393,9 @@ typedef struct
 typedef struct
 { struct object *tk[2];
   enum {SINGLE, DUAL, DUALVC, MAP} mode;
-  long flag_hunt, tn, id[2], running, exit_game;
-  long winner, gc_good, gc_bad, round, wins[2];
-  long end_round, flag_no[2];
+  int flag_hunt, tn, id[2], running, exit_game;
+  int winner, gc_good, gc_bad, round, wins[2];
+  int end_round, flag_no[2];
   int supermarket_mayhem, mayhem_time;
   int mayhem_cash, mayhem_products;
 } gameinfo;

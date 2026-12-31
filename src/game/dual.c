@@ -8,11 +8,11 @@
 
 #define tnk o->d.tk
 
-char dual_map_name[9]="FLAGISLE";
+char dual_map_name[21]="FLAGISLE";
 
 void dual_game(void)
 { char str1[20], str2[20];
-  long end_game, done;
+  int end_game, done;
   objectstruct *o;
   FILE *dual;
   
@@ -48,9 +48,9 @@ void dual_game(void)
     compute_window_size();
 
     for (o=obj; o!=NULL; o=o->next)
-     if (o->type==TANK_TYPE)
-     { sprintf(str1, "ROUND %ld", game.round+1);
-       sprintf(str2, "%ld : %ld", game.wins[tnk.contr.num], game.wins[tnk.contr.num^1]);
+     if (o->type==TANK_TYPE && tnk.contr.num>=0)
+     { sprintf(str1, "ROUND %d", game.round+1);
+       sprintf(str2, "%d : %d", game.wins[tnk.contr.num], game.wins[tnk.contr.num^1]);
        create_message(o, str1, str2);
      }
 

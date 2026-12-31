@@ -13,7 +13,7 @@ static void write_flag(objectstruct *o)
 
 static void mwrite_flag(objectstruct *o, objectstruct *ao)
 {
-  b_write_text(o->x-ssx-4, o->y-ssy+14, 15, "FLAG P%ld", f.type+1);
+  b_write_text(o->x-ssx-4, o->y-ssy+14, 15, "FLAG P%d", f.type+1);
 }
 
 static void control_flag(objectstruct *o)
@@ -37,7 +37,7 @@ static void control_flag(objectstruct *o)
   }
 }
 
-objectstruct *make_flag(long x, long y, long type)
+objectstruct *make_flag(int x, int y, int type)
 { objectstruct *o;
 
   o=create_object(FLAG_TYPE, x, y, 0, 4);

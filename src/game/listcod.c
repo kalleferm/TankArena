@@ -24,7 +24,7 @@ void search_passwd()
 }
 
 void list_codes(void)
-{ long done;
+{ int done;
   struct ffblk ffblk;
   int count = 0;
 

@@ -1,0 +1,7 @@
+# Build output and files written by the game
+/build*/
+/tank
+/tank.cfg
+/PASSWD.DAT
+/TANK*.BMP
+/.cache/

@@ -6,7 +6,7 @@
 
 extern unsigned char *man[10];
 
-static long mgun[]={1,-3};
+static int mgun[]={1,-3};
 
 static void write_man(objectstruct *o)
 { b_add_layer_d(o->x-ssx, o->y-ssy, o->d.ma.dir, &man[o->d.ma.select]);
@@ -17,7 +17,7 @@ static void mwrite_man(objectstruct *o, objectstruct *ao)
 }
 
 static void control_man(objectstruct *o)
-{ long x, y, d;
+{ int x, y, d;
   float a;
 
   if (home(o, &m.target_x, &m.target_y, &a)>20)
@@ -47,7 +47,7 @@ static void control_man(objectstruct *o)
   }
 }
 
-static void hit_man(objectstruct *o, long power, long type)
+static void hit_man(objectstruct *o, int power, int type)
 { remove_object(o);
 }
 
@@ -56,7 +56,7 @@ static void remove_man(objectstruct *o)
   create_sound_absolute(o->x, o->y, SND_SCREAM);
 }
 
-objectstruct *make_man(objectstruct *owner, long x, long y, long target_x, long target_y, long type, long power)
+objectstruct *make_man(objectstruct *owner, int x, int y, int target_x, int target_y, int type, int power)
 { objectstruct *o, *target;
 
   target=nearest_target(target_x, target_y);

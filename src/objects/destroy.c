@@ -12,7 +12,7 @@ static void mwrite_destroyer(objectstruct *o, objectstruct *ao)
   b_write_text(o->x-ssx+4, o->y-ssy+14, 95, "DEST");
 }
 
-static void hit_destroyer(objectstruct *o, long power, long type)
+static void hit_destroyer(objectstruct *o, int power, int type)
 {
   remove_object(o);
 }		   
@@ -26,7 +26,7 @@ static void remove_destroyer(objectstruct *o)
     check_obj_hit_radius(o, o->x+16, o->y+16, d.r, HT_DESTROY, 1000);
 }
 
-objectstruct *make_destroyer(long x, long y)
+objectstruct *make_destroyer(int x, int y)
 {
   objectstruct *o;
 

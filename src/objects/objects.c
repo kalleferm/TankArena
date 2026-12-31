@@ -5,12 +5,41 @@
 #include <tank.h>
 #include <string.h>
 
-extern long no_mission_fail;
+extern int no_mission_fail;
 
 objectstruct *obj=NULL;
-long num_objects;
+int num_objects;
 
 static objectstruct *next = NULL;
+
+/* Objects are often removed while some function is still going through
+   the list of objects (a mine that blows up kills a man, etc.). The
+   memory of a removed object is therefore kept until the next round of
+   control_objects(), so its next pointer can still be followed.
+*/
+
+static objectstruct **dead = NULL;
+static int num_dead = 0, max_dead = 0;
+
+static void free_later(objectstruct *o)
+{
+  if (num_dead == max_dead)
+  {
+    max_dead = max_dead == 0? 64:max_dead*2;
+    dead = realloc(dead, max_dead*sizeof(objectstruct *));
+
+    if (dead == NULL)
+      error("Allocation error: unable to allocate list of removed objects.\n");
+  }
+
+  dead[num_dead++] = o;
+}
+
+static void free_removed_objects(void)
+{
+  for (; num_dead > 0; num_dead--)
+    free(dead[num_dead-1]);
+}
 
 void add_object_to_list(objectstruct *o)
 { objectstruct *p;
@@ -78,9 +107,11 @@ void clear_objects(void)
 
     free(o);
   }
+
+  free_removed_objects();
 }
 
-objectstruct *create_object(long type, long x, long y, long h, long r)
+objectstruct *create_object(int type, int x, int y, int h, int r)
 { objectstruct *o;
 
   o=allocate(sizeof(objectstruct));
@@ -126,16 +157,20 @@ void remove_object(objectstruct *o)
     if (p->target==o) p->target=NULL;
   }
 
+  clear_bullet_owner(o);
+
   modify_goal_counter(o->gc);
 
   o->id=0L;
 
   remove_object_from_list(o);
-  free(o);
+  free_later(o);
 }
 
 void control_objects(void)
 { objectstruct *o;
+
+  free_removed_objects();
 
   for (o=obj; o!=NULL; o=next)
   {
@@ -157,7 +192,7 @@ void control_objects(void)
 void write_objects(objectstruct *ao)
 { objectstruct *o, *l;
   effectstruct *e;
-  long h;
+  int h;
 
   o=obj, l=obj, e=effect, num_objects=0;
 
@@ -186,10 +221,10 @@ void write_objects(objectstruct *ao)
   }
 }
 
-objectstruct *nearest_target(long x, long y)
+objectstruct *nearest_target(int x, int y)
 {
   objectstruct *o, *n = 0;
-  long d, r = 15*15;
+  int d, r = 15*15;
 
   for (o=obj; o!=NULL; o=o->next)
     if (o->r > 0)
@@ -203,10 +238,10 @@ objectstruct *nearest_target(long x, long y)
   return(n);
 }
 
-objectstruct *nearest_object(objectstruct *p, long x, long y)
+objectstruct *nearest_object(objectstruct *p, int x, int y)
 { 
   objectstruct *o, *n = 0;
-  long d, r = 15*15;
+  int d, r = 15*15;
 
   for (o=obj; o!=NULL; o=o->next)
     if (o != p)
@@ -220,7 +255,7 @@ objectstruct *nearest_object(objectstruct *p, long x, long y)
   return(n);
 }
 
-void modify_goal_counter(long percentage)
+void modify_goal_counter(int percentage)
 { if (game.mode==DUAL || game.winner!=0)
    return;
 

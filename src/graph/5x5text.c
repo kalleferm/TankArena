@@ -7,8 +7,8 @@
 
 extern unsigned char start_5x5_font[];
 
-long _overwrite_text(long x, long y, long color, char *text, long ldt, unsigned char *addr, long res_x, long res_y)
-{ long s=0;
+int _overwrite_text(int x, int y, int color, char *text, int ldt, unsigned char *addr, int res_x, int res_y)
+{ int s=0;
 
   if (y>=0 && y<res_y-4)
    for (; *text!=0; text++, x+=6, s+=6)
@@ -53,8 +53,8 @@ long _overwrite_text(long x, long y, long color, char *text, long ldt, unsigned 
   return(s);
 }
 
-long _write_text(long x, long y, long color, char *text, long ldt, unsigned char *addr, long res_x, long res_y)
-{ long s=0;
+int _write_text(int x, int y, int color, char *text, int ldt, unsigned char *addr, int res_x, int res_y)
+{ int s=0;
 
   if (y>=0 && y<res_y-5)
    for (; *text!=0; text++, x+=6, s+=6)

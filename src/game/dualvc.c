@@ -11,7 +11,7 @@ char dual_v_computer_code[21]="AIR STRIKE";
 
 void dual_v_computer_game(void)
 {
-  long done = FALSE;
+  int done = FALSE;
   struct ffblk ffblk;
   FILE *mapfile = NULL;
 

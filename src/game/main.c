@@ -14,10 +14,11 @@ DECLARE_COLOR_DEPTH_LIST(COLOR_DEPTH_8);
 
 extern menustruct mm[];
 
-long missing=FALSE, unused=FALSE, debug=FALSE, lock_maps=FALSE;
-long get_info=FALSE, invunerable=FALSE, unlimited_lock=FALSE;
-long setup_game=FALSE, no_mission_fail=FALSE, unlimited_weapons=FALSE;
-long unlock_maps=FALSE;
+int missing=FALSE, unused=FALSE, debug=FALSE, lock_maps=FALSE;
+int get_info=FALSE, invunerable=FALSE, unlimited_lock=FALSE;
+int setup_game=FALSE, no_mission_fail=FALSE, unlimited_weapons=FALSE;
+int use_phone=FALSE;
+int unlock_maps=TRUE;	/* maps can always be opened in the editor */
 int shareware=FALSE;
 
 static void test_keyboard(void)
@@ -34,8 +35,12 @@ static void test_keyboard(void)
   exit(0);
 }
 
-void main(long argc, char **argv, char **env)
-{ 
+int main(int argc, char **argv)
+{
+  /* Go to the directory with the data files */
+
+  ta_find_data(argv[0]);
+
   setvbuf(stdout, NULL, _IONBF, 0);
 
   printf("Tank Arena - Copyrights (C) 1996-1998 3.14 Software (Compiled: " __DATE__ ").\n\n");
@@ -54,14 +59,14 @@ void main(long argc, char **argv, char **env)
     if (stricmp(argv[argc-1], "-SETUP")==0)
      setup_game=TRUE;
 
-    else if (stricmp(argv[argc-1], "-SETSOUND")==0)
-      setsound();
-
     else if (stricmp(argv[argc-1], "-KEYTEST")==0)
      test_keyboard();
 
     else if (stricmp(argv[argc-1], "-DEBUG")==0)
      debug=TRUE;
+
+    else if (stricmp(argv[argc-1], "-PHONE")==0)
+     use_phone=TRUE;
 
     else if (stricmp(argv[argc-1], "-INFO")==0)
      get_info=TRUE;
@@ -104,18 +109,18 @@ void main(long argc, char **argv, char **env)
 
   set_config_file("tank.cfg");
 
+  /* Phones as controllers */
+
+  if (use_phone)
+    ta_phone_start();
+
   /* Install game timer */
   
   init_game_timer();
 
   /* initialize random generator */
 
-  srandom(_farpeekl(_dos_ds, 0x46c));
-
-  /* reset FPU */
-
-  _fpreset();
-  _control87(EM_INVALID|EM_DENORMAL|EM_ZERODIVIDE|EM_OVERFLOW|EM_UNDERFLOW|EM_INEXACT|PC_24|RC_CHOP, MCW_EM|MCW_PC|MCW_RC);
+  srandom(time(NULL));
 
   /* Read settings from tank.cfg */
   
@@ -156,8 +161,8 @@ void main(long argc, char **argv, char **env)
 
     error("Overview of currently supported command line options:\n\n"
 	  "-SETUP          Enter the setup menu.\n"
-	  "-SETSOUND       Enter the sound setup menu.\n"
 	  "-INFO           Displays the help file.\n"
+	  "-PHONE          Use phones on the same network as controllers.\n"
 	  "-DEBUG          Displays memory consumption and frame rate.\n"
 	  "                Might give extra errors during game play.\n\n");
   }
@@ -178,4 +183,6 @@ void main(long argc, char **argv, char **env)
   save_settings();
 
   fade_out(3);
+
+  return(0);
 }

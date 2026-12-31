@@ -1,15 +1,16 @@
-extern long ssx, ssy, buf_x, buf_y;
-extern long res_x, res_y, graph_drv, num_pages, active_page;
-extern long gray_normal[], cmap[], cmap_dark[];
+extern int ssx, ssy, buf_x, buf_y;
+extern int res_x, res_y, graph_drv, num_pages, active_page;
+extern int gray_normal[], cmap[], cmap_dark[];
 extern uchar *scr, *ubuf, *buf[], *icons[2][15];
 extern uchar gray[], shade[], night_link[], *back[];
-extern long win_size, num_pic[], rnds, rel_or_dir[2];
-extern long debug, key_or_joy[2];
-extern long sound_volume, music_volume, show_radar;
+extern int win_size, num_pic[], rnds, rel_or_dir[2];
+extern int debug, key_or_joy[2];
+extern int sound_volume, music_volume, show_radar;
 extern objectstruct *obj, *corrupted_object;
 extern pictureinfotype *pic, *pictures[];
 extern PALETTE pal, night_pal;
-extern volatile long timer, game_pause;
+extern volatile int game_pause;
+#define timer (ta_timer())
 extern internaltype intern[];
 extern tankinfotype tank[];
 extern maptype map;

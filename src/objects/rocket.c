@@ -6,14 +6,14 @@ extern unsigned char *rock[4][5];
 
 #define rck o->d.ro
 
-static long smp[2]={0,11};
+static int smp[2]={0,11};
 
 static void write_rocket(objectstruct *o)
 { b_add_layer_d(o->x-ssx, o->y-ssy, rck.angle, rock[1]);
 }
 
 static void control_rocket(objectstruct *o)
-{ long x, y, done;
+{ int x, y, done;
   float a;
 
   done=home(o, &rck.target_x, &rck.target_y, &a)<7;
@@ -37,7 +37,7 @@ static void control_rocket(objectstruct *o)
   }
 }
 
-static void hit_rocket(objectstruct *o, long power, long type)
+static void hit_rocket(objectstruct *o, int power, int type)
 { remove_object(o);
 }
 
@@ -45,7 +45,7 @@ static void remove_rocket(objectstruct *o)
 { create_effect(o->x, o->y, o->h+1, LEXPLOSION);
 }
 
-void create_rocket(objectstruct *owner, long x, long y, long target_x, long target_y, long power)
+void create_rocket(objectstruct *owner, int x, int y, int target_x, int target_y, int power)
 { objectstruct *o, *target;
 
   target=nearest_target(target_x, target_y);

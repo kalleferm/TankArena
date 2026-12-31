@@ -3,7 +3,7 @@
 #include <tank.h>
 #include <string.h>
 
-extern long id_select, lock_maps;
+extern int id_select, lock_maps;
 
 maptype map;
 mapmemtype mapm;
@@ -35,8 +35,8 @@ void reset_game(void)
   init_player("DATA/TUNE.MID");
 }
 
-void clear_map(long b, long nx, long ny)
-{ long x, y, i, j;
+void clear_map(int b, int nx, int ny)
+{ int x, y, i, j;
 
   reset_game();
 
@@ -49,7 +49,7 @@ void clear_map(long b, long nx, long ny)
   map.this_mission_code[0]=0;
   map.next_mission_code[0]=0;
   map.map_type=MAPT_DONTCARE;
-  map.sizeofobj=sizeof(objectstruct);
+  map.sizeofobj=ta_obj_disk_size();
   map.shareware=TRUE;
   map.sx=nx;
   map.sy=ny;
@@ -104,7 +104,7 @@ FILE *read_header(char *fn, char *ext, char *om, maptype *m)
   return f;
 }
 
-long check_suitable(void)
+int check_suitable(void)
 {
   if (map.map_type!=MAPT_DONTCARE)
    switch(game.mode)
@@ -136,7 +136,7 @@ long check_suitable(void)
   return(TRUE);
 }
 
-long check_startpoints(void)
+int check_startpoints(void)
 { switch(game.mode)
   { case DUAL:
      if (game.tk[0]==NULL || game.tk[1]==NULL)
@@ -168,8 +168,8 @@ long check_startpoints(void)
   return(TRUE);
 }
 
-long load_map(char *fn, long include_objects)
-{ long x, y, i, j, m;
+int load_map(char *fn, int include_objects)
+{ int x, y, i, j, m;
   objectstruct *o;
   FILE *data;
   maptype t;
@@ -239,8 +239,7 @@ long load_map(char *fn, long include_objects)
 
     do
     { o=allocate(sizeof(objectstruct));
-      memset(o, 0, sizeof(objectstruct));
-      fread(o, map.sizeofobj, 1, data);
+      ta_obj_read(o, map.sizeofobj, data);
       add_object_to_list(o);
     } while(!feof(data));
 
@@ -341,11 +340,11 @@ long load_map(char *fn, long include_objects)
   return(TRUE);
 }
 
-long save_map(char *fn)
+int save_map(char *fn)
 { objectstruct *o;
   FILE *data, *text;
   char *buf, str[20];
-  long i, size;
+  int i, size;
   
   data = openmapfile(fn, ".MAP", "rb");
 
@@ -407,7 +406,7 @@ long save_map(char *fn)
   for (i=0; i<3; i++)
   { map.mission_text[i]=ftell(data);
 
-    sprintf(str, ".%ld", i);
+    sprintf(str, ".%d", i);
     text = openmapfile(fn, str, "rt");
 
     if (text != NULL)
@@ -422,12 +421,9 @@ long save_map(char *fn)
   free(buf);
 
   for (o=obj; o!=NULL; o=o->next)
-  { o->this_structure=o;
+    ta_obj_write(obj, o, data);
 
-    fwrite(o, sizeof(objectstruct), 1, data);
-  }
-
-  map.sizeofobj=sizeof(objectstruct);
+  map.sizeofobj=ta_obj_disk_size();
 
   if (lock_maps)
   { map.lock=TRUE;
@@ -461,9 +457,9 @@ void relocate(objectstruct **ptr)
   }
 }
 
-void protect(void *ptr, long size)
+void protect(void *ptr, int size)
 { size/=4;
 
   for (; size>0; size--, ptr+=4)
-   *(long *)ptr^=0x34312e33;
+   *(int *)ptr^=0x34312e33;
 }

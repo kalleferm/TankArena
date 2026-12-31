@@ -17,7 +17,7 @@ static void control_mortar(objectstruct *o)
   }
 }
 
-void create_mortar(objectstruct *owner, long x, long y)
+void create_mortar(objectstruct *owner, int x, int y)
 { objectstruct *o;
 
   create_parts(PT_MORTAR, x, y);

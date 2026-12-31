@@ -3,7 +3,7 @@
 #include <tank.h>
 #include <math.h>
 
-static long count, new_game;
+static int count, new_game;
 
 void clear_transp(void)
 { new_game=TRUE;
@@ -12,7 +12,7 @@ void clear_transp(void)
 void transportation(void)
 { float fx, fy, d, dx, dy, a;
   objectstruct *o, *p;
-  long xm, ym;
+  int xm, ym;
 
   if (new_game)
    count=timer, new_game=FALSE;

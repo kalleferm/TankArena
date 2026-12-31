@@ -17,11 +17,17 @@ static void music_vol(void);
 static void sound_vol(void);
 static void keys_info(void);
 
-extern long gamcor;
+extern int gamcor;
 
-long ctrl[2]={0, 0}, lose=0, rnds=3, race_laps=3;
+int ctrl[2]={0, 0}, lose=0, rnds=3, race_laps=3;
 
 static int voltab[]={0, 85, 170, 255};
+
+/* These menu lines are changed when an option is selected */
+
+static char laps_str[]="Race consists of \xEC laps",
+	    rounds_str[]="Match consists of \xEC rounds",
+	    gamma_str[40]="Gamma correction ??";
 
 static char *loser[]={"Losers tank disabled",
 		      "Losers tank enabled at 1 loss",
@@ -54,10 +60,10 @@ static menustruct ngame[]={{"SELECT GAME MODE", NULL},
 			   {NULL, NULL}},
 
 		  gameop[]={{"GAME OPTIONS:", NULL},
-			    {"Race consists of \xEC laps", select_laps},
-			    {"Match consists of \xEC rounds", select_rounds},
+			    {laps_str, select_laps},
+			    {rounds_str, select_rounds},
 			    {"", enable_losers_tank},
-			    {"Gamma correction ??", gamma_correction},
+			    {gamma_str, gamma_correction},
 			    {"", music_vol},
 			    {"", sound_vol},
 			    {"Leave this menu", NULL},
@@ -66,7 +72,7 @@ static menustruct ngame[]={{"SELECT GAME MODE", NULL},
 /**************************** WRITE MENU **********************************/
 
 void menu(menustruct *m)
-{ long max, x0, y0, y, s=1, l;
+{ int max, x0, y0, y, s=1, l;
   unsigned k;
 	      
   clear(screen);
@@ -92,6 +98,16 @@ void menu(menustruct *m)
     m13_bar((290-x0)/2, y0-5, x0+30, 10+max*big_height+11, 0);
     
     textout_centre(screen, big_font, m[0].string, 160, y0, FNT_HIGH);
+
+    /* Where to go with a phone to use it as controller */
+
+    if (m==mm && ta_phone_address()!=NULL)
+    { char str[80];
+
+      sprintf(str, "PHONE CONTROLLER: HTTP://%s", ta_phone_address());
+      strupr(str);
+      m13_write_text(160-strlen(str)*3, 190, 15, "%s", str);
+    }
 
     do
     {
@@ -129,7 +145,7 @@ static void game_options(void)
 { gameop[1].string[17]='0'+race_laps;
   gameop[2].string[18]=rnds=='~'? '\xEC':'0'+rnds;
   gameop[3].string=loser[lose];
-  sprintf(gameop[4].string, "Gamma correction %ld", gamcor);
+  sprintf(gameop[4].string, "Gamma correction %d", gamcor);
   gameop[5].string=mvol[music_volume/85];
   gameop[6].string=svol[sound_volume/85];
 
@@ -162,7 +178,7 @@ static void gamma_correction(void)
 { gamcor++;
   if (gamcor>3) gamcor=-3;
 
-  sprintf(gameop[4].string, "Gamma correction %ld", gamcor);
+  sprintf(gameop[4].string, "Gamma correction %d", gamcor);
 
   do_gamma_correction();
   set_palette(pal);

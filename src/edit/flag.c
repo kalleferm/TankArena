@@ -7,7 +7,7 @@ void flagpos_fun(void)
   click_left=new_position;
 }
                              
-void add_flag(long x, long y)
+void add_flag(int x, int y)
 {
   x = smx*b_size+x-16, y = smy*b_size+y-16;
 

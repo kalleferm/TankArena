@@ -2,11 +2,11 @@
 
 #include <edit.h>
 
-void add_mine(long x, long y)
+void add_mine(int x, int y)
 { create_mine(smx*b_size+x-16, smy*b_size+y-16, LIGHT_MINE, 7);
 }
 
-void add_rmine(long x, long y)
+void add_rmine(int x, int y)
 { create_mine(smx*b_size+x-16, smy*b_size+y-16, HEAVY_MINE, 7);
 }
 

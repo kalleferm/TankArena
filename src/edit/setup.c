@@ -4,7 +4,7 @@
 
 #include <edit.h>
 
-void struct_place(long x, long y)
+void struct_place(int x, int y)
 { x=stx+(x*6)/size_x;
   y=sty+(y*6)/size_y;
 
@@ -23,7 +23,7 @@ void struct_place(long x, long y)
   }
 }
 
-void struct_remove(long x, long y)
+void struct_remove(int x, int y)
 { x=stx+(x*6)/size_x;
   y=sty+(y*6)/size_y;
 
@@ -53,8 +53,8 @@ void show_fun(void)
   click_left=struct_place, click_right=struct_remove;
 }
 
-void struct_link(long x, long y)
-{ long x2=x%b_size, y2=y%b_size;
+void struct_link(int x, int y)
+{ int x2=x%b_size, y2=y%b_size;
 
   x=x/b_size+stx;
   y=y/b_size+sty;
@@ -80,8 +80,8 @@ void struct_link(long x, long y)
   }
 }
 
-void struct_unlink(long x, long y)
-{ long i;
+void struct_unlink(int x, int y)
+{ int i;
 
   x=x/b_size+stx;
   y=y/b_size+sty;

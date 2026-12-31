@@ -15,7 +15,7 @@ void prodpos_fun(void)
   click_left=new_position;
 }
 
-void add_prod(long x, long y)
+void add_prod(int x, int y)
 {
   x = smx*b_size+x-16, y = smy*b_size+y-16;
 

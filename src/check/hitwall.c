@@ -26,8 +26,8 @@ hitinfotype hit[]={{EXPLOSION, 0},     // HT_MAIN
 		   {EXPLOSION, 0},     // HT_PLANEBOMB
 		   {LAVA_EFFECT, 0}};  // HT_LAVA
 
-static void determine_hit(long sx, long sy, char **p1, char **p2, long *layer, long exclude)
-{ long m;
+static void determine_hit(int sx, int sy, char **p1, char **p2, int *layer, int exclude)
+{ int m;
 
   *p1=NULL, *p2=NULL;
 
@@ -47,9 +47,9 @@ static void determine_hit(long sx, long sy, char **p1, char **p2, long *layer, l
    *p1=*p2, *layer=0;
 }
 
-long check_wall_hit_point(objectstruct *owner, long x, long y, long exclude, long type, long power)
-{ long sx, sy, bx, by;
-  long layer;
+int check_wall_hit_point(objectstruct *owner, int x, int y, int exclude, int type, int power)
+{ int sx, sy, bx, by;
+  int layer;
   char *p, *p2;
 
   sx=x/b_size, bx=x%b_size;
@@ -65,10 +65,10 @@ long check_wall_hit_point(objectstruct *owner, long x, long y, long exclude, lon
   return(FALSE);
 }
 
-long line_wall_hit_point(objectstruct *owner, long x1, long y1, long *x2, long *y2, long type, long power)
-{ long rx, ry, srx, sry, rxrm, ryrm, steps, max, i;
-  long sx, sy, bx, by, bxrm, byrm;
-  long layer;
+int line_wall_hit_point(objectstruct *owner, int x1, int y1, int *x2, int *y2, int type, int power)
+{ int rx, ry, srx, sry, rxrm, ryrm, steps, max, i;
+  int sx, sy, bx, by, bxrm, byrm;
+  int layer;
   char *p, *p2;
 
   rx=*x2-x1, srx=sign(rx);
@@ -122,8 +122,8 @@ long line_wall_hit_point(objectstruct *owner, long x1, long y1, long *x2, long *
   return(FALSE);
 }
 
-long check_wall_hit(objectstruct *owner, long x, long y, long exclude_layer, long type, long power)
-{ long sx=x/b_size, sy=y/b_size, layer;
+int check_wall_hit(objectstruct *owner, int x, int y, int exclude_layer, int type, int power)
+{ int sx=x/b_size, sy=y/b_size, layer;
 
   if ((sx<0 || sx>=map.sx || sy<0 || sy>=map.sy))
    return(FALSE);
@@ -140,8 +140,8 @@ long check_wall_hit(objectstruct *owner, long x, long y, long exclude_layer, lon
   return(FALSE);
 }
 
-void hit_wall_big(objectstruct *owner, long x, long y, long r, long exclude_layer, long type, long power)
-{ long i, x2, y2;
+void hit_wall_big(objectstruct *owner, int x, int y, int r, int exclude_layer, int type, int power)
+{ int i, x2, y2;
   float angle;
 
   for (x2=x-r; x2<x+r; x2+=b_size)
@@ -155,8 +155,8 @@ void hit_wall_big(objectstruct *owner, long x, long y, long r, long exclude_laye
   }
 }
 
-static void hit_wall(objectstruct *owner, long from, long x, long y, long layer, long type, long new_str)
-{ long t, x2, y2, m, p, explosion, i;
+static void hit_wall(objectstruct *owner, int from, int x, int y, int layer, int type, int new_str)
+{ int t, x2, y2, m, p, explosion, i;
 
   if (x<0 || x>=map.sx || y<0 || y>=map.sy)
    return;
@@ -258,8 +258,8 @@ static void hit_wall(objectstruct *owner, long from, long x, long y, long layer,
   }
 }
 
-void hit_wall_for(objectstruct *owner, long x, long y, long layer, long type, long power)
-{ long sx, sy, str;
+void hit_wall_for(objectstruct *owner, int x, int y, int layer, int type, int power)
+{ int sx, sy, str;
 
   sx=x/b_size, sy=y/b_size;
   str=strength[layer][hit[type].kind][sx+map.sx*sy]-power;

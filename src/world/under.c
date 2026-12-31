@@ -6,9 +6,9 @@
 #include <sys/segments.h>
 #include <sys/farptr.h>
 
-static long start_x[2], start_y[2], rewrite[2];
+static int start_x[2], start_y[2], rewrite[2];
 
-static inline long in_window(long sx, long sy, long x, long y)
+static inline int in_window(int sx, int sy, int x, int y)
 { return(x>sx-b_size && x<sx+buf_x && y>sy-b_size && y<sy+buf_y);
 }
 
@@ -19,7 +19,7 @@ void clear_layers(void)
 
 void compute_window_size(void)
 {
-  long nw = game.mode==SINGLE? 1:2;
+  int nw = game.mode==SINGLE? 1:2;
 
   buf_x = (res_x - (res_x*win_size)/20)/nw - 1;
   if (map.sx*b_size<buf_x) buf_x=map.sx*b_size;
@@ -42,8 +42,8 @@ void set_window_size(int x, int y)
     scrbuf->line[i] = scrbuf->dat + i*buf_x;
 }
 
-void rewrite_block(long px, long py)
-{ long sx, sy, spx, spy, nx, ny, nw = game.mode==SINGLE? 1:2, tn, m;
+void rewrite_block(int px, int py)
+{ int sx, sy, spx, spy, nx, ny, nw = game.mode==SINGLE? 1:2, tn, m;
 
   for (tn = 0; tn < nw; tn++)
    if (in_window(start_x[tn], start_y[tn], px*b_size, py*b_size))
@@ -71,8 +71,8 @@ void rewrite_block(long px, long py)
    }
 }
 
-void bottom_layer(long tn, long x, long y)
-{ long n, sx, sy, spx, spy, nx=0, ny=0, px, py, m;
+void bottom_layer(int tn, int x, int y)
+{ int n, sx, sy, spx, spy, nx=0, ny=0, px, py, m;
 
   ubuf=buf[tn];
 
@@ -211,8 +211,8 @@ void bottom_layer(long tn, long x, long y)
   memcpy(scr, ubuf, buf_x*buf_y);
 }
 
-void top_layer(long x, long y)
-{ long sx, sy, px, py, m;
+void top_layer(int x, int y)
+{ int sx, sy, px, py, m;
 
   x--, y-=2;
 
@@ -233,8 +233,8 @@ void top_layer(long x, long y)
     }
 }
 
-long search_type(long type)
-{ long i;
+int search_type(int type)
+{ int i;
 
   for (i=0; i<num_pic[(int)map.background]; i++)
    if (pic[i].type==type) return(i);
@@ -242,8 +242,8 @@ long search_type(long type)
   return(-1);
 }
 
-long get_type(long x, long y, long layer)
-{ long m;
+int get_type(int x, int y, int layer)
+{ int m;
 
   if (x<0 || x>=map.sx || y<0 || y>=map.sy) return(-1);
 
@@ -253,7 +253,7 @@ long get_type(long x, long y, long layer)
   return(pic[m].type);
 }
 
-void b_add_layer_d(long x, long y, long dir, unsigned char **l)
+void b_add_layer_d(int x, int y, int dir, unsigned char **l)
 { if (dir<=4)
    b_add_layer(x, y, l[dir]);
 
@@ -266,7 +266,7 @@ void b_add_layer_d(long x, long y, long dir, unsigned char **l)
   else b_add_layer_y(x, y, l[16-dir]);
 }
 
-void b_add_layer_l(long x, long y, unsigned char *layer)
+void b_add_layer_l(int x, int y, unsigned char *layer)
 { if (map.night)
    b_add_layer_set_high(x, y, layer);
    else b_add_layer(x, y, layer);

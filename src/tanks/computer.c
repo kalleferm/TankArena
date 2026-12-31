@@ -23,7 +23,7 @@
 #define AND(x, y)	    (min(x, y))
 #define OR(x, y)	    (max(x, y))
 
-void MODIFY(long *x, long y)
+void MODIFY(int *x, int y)
 {
   *x += y;
 
@@ -46,7 +46,7 @@ void MODIFY(long *x, long y)
 /* Location of this tank. */
 
 #define tnk		o->d.tk
-static long		tnk_x,
+static int		tnk_x,
 			tnk_y,
 
 /* The distance the tank will travel in 1s. Minimal distance is 50 pixels. */
@@ -56,13 +56,13 @@ static long		tnk_x,
 /* Location of target, and target itself. */
 
 static objectstruct    *trg;
-static long		trg_x,
+static int		trg_x,
 			trg_y,
 			trg_dir;
 			
 /* Location of next waypoint. */
 
-static long		way_x,
+static int		way_x,
 			way_y;
 
 /* Define a structure for our fuzzy position determining. */
@@ -71,11 +71,11 @@ typedef struct
 {
   /* Is this object close? */
 
-  long close;
+  int close;
 
   /* Where is it? */
 
-  long left,
+  int left,
        front,
        right;
 
@@ -85,7 +85,7 @@ static fuzzy_position object, building, pit, danger, goal, fast_terrain, slow_te
 
 /* Various fuzzy variables. */
 
-static long		want_to_follow_goal,
+static int		want_to_follow_goal,
 			want_to_follow_fast_terrain,
 			want_to_follow_waypoint,
 			steering_required,
@@ -103,9 +103,9 @@ static objectstruct *o;
    indicated.
 */
 
-static void determine_new_target()
+static void determine_new_target(void)
 {
-  long cx, cy, mx, my, x, y, d, dtmp;
+  int cx, cy, mx, my, x, y, d, dtmp;
   objectstruct *p;
 
   trg=NULL, trg_x=-1, trg_y=-1, d=MAX_LONG;
@@ -180,7 +180,7 @@ static void determine_new_target()
 
 static void determine_next_waypoint(void)
 {
-  long c, circ;
+  int c, circ;
 
   if (tnk.way.type==WAY_INACTIVE || !in_radius(way_x-tnk_x, way_y-tnk_y, 30))
      return;
@@ -201,7 +201,7 @@ static void determine_next_waypoint(void)
    min < d < max it will gradually go to F_FALSE.
 */
 
-static long object_close(long d, long min, long max)
+static int object_close(int d, int min, int max)
 {
   if (d < min)
     return(F_TRUE);
@@ -219,7 +219,7 @@ static long object_close(long d, long min, long max)
 
 static void angle_to_fuzzy_direction(int dx, int dy, int crit_angle, fuzzy_position *f)
 {
-  long phi, t;
+  int phi, t;
 
   phi = (a16torad(tnk.motion.dir)  - angle(dx, dy))/PI*180;
   if (phi < -180) phi += 360;
@@ -300,10 +300,10 @@ static void fdetermine_object()
    by "func" gets very close in the direction "dir".
 */
 
-static long fdetermine_close(int (*func)(int, int, int), int dir, int range, int steps)
+static int fdetermine_close(int (*func)(int, int, int), int dir, int range, int steps)
 {
   float xm, ym;
-  long i;
+  int i;
 
   xm = cos(a16torad(dir)) * range / F_TRUE;
   ym = sin(a16torad(dir)) * range / F_TRUE;
@@ -319,10 +319,10 @@ static long fdetermine_close(int (*func)(int, int, int), int dir, int range, int
    in the direction "dir" and with range "range".
 */
 
-static long determine_average(int (*func)(int, int, int), int dir, int range, int steps)
+static int determine_average(int (*func)(int, int, int), int dir, int range, int steps)
 {
   float xm, ym;
-  long i, v;
+  int i, v;
 
   xm = cos(a16torad(dir));
   ym = sin(a16torad(dir));
@@ -341,7 +341,7 @@ static long determine_average(int (*func)(int, int, int), int dir, int range, in
 
 static int check_building(int dir, int x, int y)
 {
-  long xx, yy;
+  int xx, yy;
 
   return overlap(o, tnk.tank->pic[dir], x, y, &xx, &yy) > 0
 	 && ((trg_x == -1 && trg_y == -1)
@@ -456,9 +456,9 @@ static int check_terrain(int dir, int x, int y)
   return speed*100;
 }
 
-static void fdetermine_fast_or_slow(long *fast, long *slow, long here, long value)
+static void fdetermine_fast_or_slow(int *fast, int *slow, int here, int value)
 {
-  long t;
+  int t;
 
   t = here<100? 100:here;
 
@@ -487,7 +487,7 @@ static void fdetermine_fast_or_slow(long *fast, long *slow, long here, long valu
 
 static void fdetermine_terrain()
 {
-  long left, front, right, here;
+  int left, front, right, here;
 
   /* Direction of tank, running from 0 to 15. */
 
@@ -774,7 +774,7 @@ void control_computer_tank(objectstruct *q)
 
   if (tdone(tnk.computer.new_target))
     {
-      determine_new_target(o);
+      determine_new_target();
       tnk.computer.new_target = tinit(100+rnd(100));
     }
   else

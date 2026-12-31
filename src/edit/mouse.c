@@ -3,7 +3,7 @@
 #include <tank.h>
 #include <dpmi.h>
 
-long reset_mouse(void)
+int reset_mouse(void)
 { __dpmi_regs regs;
 
   regs.x.ax=0x0000;
@@ -12,7 +12,7 @@ long reset_mouse(void)
   return(regs.x.ax);
 }
 
-long get_mouse(long *x, long *y)
+int get_mouse(int *x, int *y)
 { __dpmi_regs regs;
 
   regs.x.ax=0x0003;

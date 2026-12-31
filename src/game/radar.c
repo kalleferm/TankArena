@@ -17,12 +17,12 @@
 
 void write_radar(objectstruct *q)
 {	    
-  long size = res_x / 6, r = size / 2;
-  long bs = r / range + 1;
-  long start_x = buf_x - bs - r;
-  long start_y = buf_y - bs - r;
+  int size = res_x / 6, r = size / 2;
+  int bs = r / range + 1;
+  int start_x = buf_x - bs - r;
+  int start_y = buf_y - bs - r;
   objectstruct *o;
-  long x, y, col;
+  int x, y, col;
 
   for (o = obj; o != NULL; o = o->next)
     if (in_radius(o->x - q->x, o->y - q->y, range * b_size))

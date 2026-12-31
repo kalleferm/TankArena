@@ -6,7 +6,7 @@
 #define tnk o->d.tk
 #define ttnk target->d.tk
 
-long speech[]={0,1,2,3,3,2,2,3,2,1,2,3,2,0,0,1,2,3,3,2,1,2,3,2,1,3,2,0,0,0};
+int speech[]={0,1,2,3,3,2,2,3,2,1,2,3,2,0,0,1,2,3,3,2,1,2,3,2,1,3,2,0,0,0};
 
 void create_message(objectstruct *target, char *line1, char *line2)
 { if (target!=NULL && target->type==TANK_TYPE)
@@ -18,7 +18,7 @@ void create_message(objectstruct *target, char *line1, char *line2)
 }
 
 static void write_message(objectstruct *o)
-{ long i, m, f;
+{ int i, m, f;
 
   if ((m=tnk.msg.count)!=0)
   { f=tnk.shield.armor!=0? speech[29-m]:4;
@@ -32,7 +32,7 @@ static void write_message(objectstruct *o)
 }
 
 static void write_supermarket_message(objectstruct *o)
-{ long m;
+{ int m;
 
   if ((m=tnk.msg.count)!=0 && (m>16 || (m&1)==1))
     b_write_text(5, buf_y-35, cmap[15], tnk.msg.line[1]);
@@ -40,7 +40,7 @@ static void write_supermarket_message(objectstruct *o)
 
 static void write_arrow(objectstruct *o)
 { objectstruct *p;
-  long x, y;
+  int x, y;
 
   p=game.tk[game.tn^1];
 
@@ -64,13 +64,13 @@ static void write_arrow(objectstruct *o)
   }
 }
 
-static void write_number(long x, long y, long n)
+static void write_number(int x, int y, int n)
 { if (n<10) x+=3;
-  b_write_text(x, y, cmap[13], "%ld", n>99? 99:n);
+  b_write_text(x, y, cmap[13], "%d", n>99? 99:n);
 }
 
 static void write_bars(objectstruct *o)
-{ long x, i;
+{ int x, i;
 
   for (x=0, i=0; i<2; x+=b_size, i++)
    b_add_layer(x, 0, intern[METER+i].ptr);
@@ -80,7 +80,7 @@ static void write_bars(objectstruct *o)
 }
 
 static void write_1p_info(void)
-{ long x, i;
+{ int x, i;
 
   for (x=buf_x-2*b_size, i=0; i<2; x+=b_size, i++)
    b_add_layer(x, 0, intern[METER+2+i].ptr);
@@ -91,7 +91,7 @@ static void write_1p_info(void)
 }
 
 static void write_lives(objectstruct *o)
-{ long i;
+{ int i;
 
   if (o->owner->d.pl.lives!=4)
    for (i=0; i<o->owner->d.pl.lives-1; i++)
@@ -105,7 +105,7 @@ static void write_flags(objectstruct *o)
 
 static void write_weapons(objectstruct *o)
 { char str[10];
-  long i, j=0;
+  int i, j=0;
 
   for (i=0; i<num_weapon; i++)
    if (tnk.weap.w==i || tnk.weap.nw[i]!=0 || (i==2 && tnk.tank->weap.flame))
@@ -128,13 +128,13 @@ static void write_weapons(objectstruct *o)
   b_add_layer(buf_x-24, buf_y-27, icons[1][tnk.weap.w==num_weapon? 14:tnk.weap.w]);
 
   if (tnk.weap.w != 2 && tnk.weap.w != num_weapon)
-  { sprintf(str, "%ld", tnk.weap.nw[tnk.weap.w]);
+  { sprintf(str, "%d", tnk.weap.nw[tnk.weap.w]);
     b_write_text(buf_x-strlen(str)*6-2, buf_y-8, cmap[15], str);
   }
 }
 
 static void write_winner_1p(void)
-{ long x, x2, y, y2, w=game.winner;
+{ int x, x2, y, y2, w=game.winner;
 
   if (w!=0)
   { x=(buf_x-4*b_size)/2;
@@ -147,7 +147,7 @@ static void write_winner_1p(void)
 }
 
 static void write_winner_2p(void)
-{ long x, x2, y, y2, w=game.winner;
+{ int x, x2, y, y2, w=game.winner;
 
   if (w==game.tn)
   { x=(buf_x-2*b_size)/2;
@@ -249,7 +249,7 @@ void write_status(objectstruct *o)
 }
 
 void tank_write_marker(objectstruct *o)
-{ long l;
+{ int l;
 
   if (!tnk.lock.active) l=2;
   else if (game.mode!=DUAL && !in_radius(tnk.lock.x-o->x, tnk.lock.y-o->y, 400)) l=3;

@@ -2,7 +2,7 @@
 
 #include <edit.h>
 
-void b52_new_direction(long x, long y)
+void b52_new_direction(int x, int y)
 { ao->d.b52.dir=(ao->d.b52.dir+1)&3;
 }
 
@@ -11,7 +11,7 @@ void b52pos_fun(void)
   click_right=b52_new_direction;
 }
 
-void add_b52(long x, long y)
+void add_b52(int x, int y)
 { ao=make_b52(smx*b_size+x-16, smy*b_size+y-16, 0);
 
   active_mnu=b52_mnu;
