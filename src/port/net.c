@@ -10,6 +10,7 @@
 */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "net.h"
@@ -110,6 +111,7 @@ void net_address(char *ip, int size)
 #include <netinet/tcp.h>
 #include <arpa/inet.h>
 #include <sys/socket.h>
+#include <netdb.h>
 
 typedef int sockettype;
 
@@ -261,6 +263,63 @@ void net_send(int fd, const char *data, int len)
     }
     else break;
   }
+}
+
+/* Send what can be sent right now. Returns the number of bytes that were
+   sent (0 when nothing can be sent at the moment) and -1 when the
+   connection is closed.
+*/
+
+int net_write(int fd, const void *data, int len)
+{
+  int n = (int)send((sockettype)fd, data, len, 0);
+
+  if (n >= 0) return(n);
+  if (would_block()) return(0);
+
+  return(-1);
+}
+
+/* Connect to a computer by name or address, returns the socket or -1 */
+
+int net_connect(const char *host, int port)
+{
+  struct addrinfo hints, *list, *a;
+  sockettype s = INVALID_SOCKET;
+  char service[16];
+
+  if (!start())
+    return(-1);
+
+  memset(&hints, 0, sizeof(hints));
+  hints.ai_family = AF_UNSPEC;
+  hints.ai_socktype = SOCK_STREAM;
+
+  snprintf(service, sizeof(service), "%d", port);
+
+  if (getaddrinfo(host, service, &hints, &list) != 0)
+    return(-1);
+
+  for (a = list; a != NULL; a = a->ai_next)
+  {
+    s = socket(a->ai_family, a->ai_socktype, a->ai_protocol);
+    if (s == INVALID_SOCKET) continue;
+
+    if (connect(s, a->ai_addr, (int)a->ai_addrlen) == 0)
+      break;
+
+    closesocket(s);
+    s = INVALID_SOCKET;
+  }
+
+  freeaddrinfo(list);
+
+  if (s == INVALID_SOCKET)
+    return(-1);
+
+  no_blocking(s);
+
+  return((int)s);
 }
 
 void net_close(int fd)

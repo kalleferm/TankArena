@@ -42,12 +42,12 @@ void write_screen(void)
 
   for (tn = 0; tn < nw; tn++)
   {
-    if (nw == 1)
+    if (nw == 1 || online_split)
       start_x = (res_x - buf_x) / 2;
     else
       start_x = (res_x - 2 * buf_x) / 3;
     
-    if (tn == 1)
+    if (tn == 1 && !online_split)
       start_x += start_x + buf_x + 1;
 
     start_x &= 0xfffffffc;
@@ -101,7 +101,15 @@ void write_screen(void)
       b_write_text(3, 36, cmap[15], "OBJ: %d", num_objects);
     }
 
-    blit(scrbuf, screen, 0, 0, start_x, active_page*res_y+start_y, buf_x, buf_y);
+    /* Online: the view of player 1 goes to the other side */
+
+    if (online_split && nw == 2)
+    { if (tn == 0)
+	ta_online_view(scrbuf, buf_x, buf_y, ssx, ssy);
+      else
+	blit(scrbuf, screen, 0, 0, start_x, active_page*res_y+start_y, buf_x, buf_y);
+    }
+    else blit(scrbuf, screen, 0, 0, start_x, active_page*res_y+start_y, buf_x, buf_y);
   }
 
   if (grab)

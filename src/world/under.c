@@ -17,9 +17,20 @@ void clear_layers(void)
   rewrite[1]=TRUE;
 }
 
+/* In an online game there is no split screen: this computer shows the
+   view of player 2 and the view of player 1 is sent to the other side,
+   both as large as the screen.
+*/
+
+int online_split = FALSE;
+
 void compute_window_size(void)
 {
-  int nw = game.mode==SINGLE? 1:2;
+  int nw;
+
+  online_split = game.mode!=SINGLE && game.mode!=MAP && ta_online_connected();
+
+  nw = game.mode==SINGLE || online_split? 1:2;
 
   buf_x = (res_x - (res_x*win_size)/20)/nw - 1;
   if (map.sx*b_size<buf_x) buf_x=map.sx*b_size;

@@ -74,6 +74,37 @@ of the page; "Menus" lets the phone work the menus of the game.
 Everybody on the network who opens the address can press buttons, that is why it is off
 without the option.
 
+## Two players over the internet
+
+One player hosts, the other joins, each with their own copy of the game (macOS and Windows
+can be mixed):
+
+```
+build/tank -HOST                    the host
+build/tank -JOIN=address            the other player
+```
+
+The host runs the game and works the menus; the main menu says when the other player is
+connected. Start "Player VS Player mode" or "Two player VS Computer mode" as usual. There
+is no split screen in an online game: each player sees the own tank on the whole screen.
+The host is player 2, the player that joined is player 1, and both play with the keys of
+player 2 on their own keyboard (the arrows, right Shift, ...). Esc on the joining side
+leaves the game.
+
+The host must be reachable from the other side on TCP port 7777 (`-HOST=port` and
+`-JOIN=address:port` for another port):
+
+- on the same network: use the address the host prints when it starts;
+- over the internet: forward TCP port 7777 on the router of the host to the computer of
+  the host and give the other player your public address, or put both computers in the
+  same VPN (Tailscale, NetBird, ZeroTier, ...) and use the VPN address of the host.
+
+Only the host runs the game. It sends the picture for the other player as differences with
+the previous one, the other side sends its controls. That takes up to about 2 Mbit/s of
+upload at the host while tanks are driving, and the other player sees everything one trip
+over the internet later, so it plays best with a ping well below 100 ms. Whoever connects
+to the port first is the other player, there is no password.
+
 ## New levels
 
 - `SUPER2` (one player): the supermarket of the last mission with a single shopping cart
@@ -103,6 +134,7 @@ of those scripts.
 - Joysticks are untested.
 - `THUNDER.FLI` and `VICTORY.FLI` are not in the repository, those movies are skipped.
 - A build for the browser.
+- The online game has only been tried with both sides on one computer.
 
 ## License
 

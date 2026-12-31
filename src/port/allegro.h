@@ -111,6 +111,17 @@ const char *ta_phone_address(void);
 int ta_phone_stick(int player, int *x, int *y);
 int ta_phone_aim(int player, int *x, int *y);
 
+/****************************** ONLINE GAME ********************************/
+
+void ta_online_host(const char *option);
+void ta_online_join(const char *option);
+void ta_online_poll(void);
+int ta_online_connected(void);
+const char *ta_online_status(void);
+void ta_online_view(BITMAP *b, int w, int h, int x, int y);
+void ta_online_screen(BITMAP *b, int w, int h);
+void ta_online_sound(int sample, int vol, int pan, int freq);
+
 /****************************** CONFIG *************************************/
 
 void set_config_file(const char *fn);

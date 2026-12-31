@@ -450,6 +450,8 @@ void ta_present(void)
 
   if (text_mode_active)
     m3_render(screen);
+  else
+    ta_online_screen(screen, tex_w, tex_h);
 
   for (y = 0, d = rgb_buffer; y < tex_h; y++)
     for (x = 0, s = screen->line[y]; x < tex_w; x++)
@@ -571,6 +573,7 @@ void ta_poll(void)
 
   run_test_script();
   ta_phone_poll();
+  ta_online_poll();
 
   while (SDL_PollEvent(&e))
     switch (e.type)

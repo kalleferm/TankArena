@@ -43,12 +43,53 @@ void init_sounds(void)
     error("Unable to open DATA/SOUND.DAT!\n");
 }
 
+/* How loud a sound is at a distance */
+
+static int volume_at(int d)
+{
+  if (d < 100) return(255);
+  if (d < 612) return((612-d)/2);
+
+  return(0);
+}
+
+/* A sound that comes from the host of an online game */
+
+void play_sound_direct(int sample, int vol, int pan, int freq)
+{
+  int n;
+
+  if (!ta_sound_ok || wav == NULL)
+    return;
+
+  for (n = 0; wav[n].type != -1; n++);
+
+  if (sample >= 0 && sample < n && wav[sample].dat != NULL)
+    play_sample(wav[sample].dat, vol, pan, freq, FALSE);
+}
+
 void create_sound_absolute(int x, int y, int sample)
 {
-  int vol, pan = 128, d = 612, d1, d2;
+  int vol, pan = 128, d = 612, d1, d2, freq;
 
   if (!ta_sound_ok || wav == NULL || !game.running)
     return;
+
+  /* Online each player has its own computer, and hears what is near its
+     own tank: player 2 here, player 1 on the other side */
+
+  if (online_split && wav[sample].dat != NULL)
+  {
+    freq = 900+rnd(200);
+
+    if (game.tk[1]!=NULL && (vol = volume_at(distance(x-game.tk[1]->x, y-game.tk[1]->y))) > 32)
+      play_sample(wav[sample].dat, vol, 128, freq, FALSE);
+
+    if (game.tk[0]!=NULL && (vol = volume_at(distance(x-game.tk[0]->x, y-game.tk[0]->y))) > 32)
+      ta_online_sound(sample, vol, 128, freq);
+
+    return;
+  }
 
   if (wav[sample].dat != NULL)
   {
@@ -88,6 +129,11 @@ void create_sound_absolute(int x, int y, int sample)
     else vol = 0;
 
     if (vol > 32)
-      play_sample(wav[sample].dat, vol, pan, 900+rnd(200), FALSE);
+    {
+      freq = 900+rnd(200);
+
+      play_sample(wav[sample].dat, vol, pan, freq, FALSE);
+      ta_online_sound(sample, vol, pan, freq);
+    }
   }
 }

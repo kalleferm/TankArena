@@ -18,6 +18,7 @@ int missing=FALSE, unused=FALSE, debug=FALSE, lock_maps=FALSE;
 int get_info=FALSE, invunerable=FALSE, unlimited_lock=FALSE;
 int setup_game=FALSE, no_mission_fail=FALSE, unlimited_weapons=FALSE;
 int use_phone=FALSE;
+static char *online_host=NULL, *online_join=NULL;
 int unlock_maps=TRUE;	/* maps can always be opened in the editor */
 int shareware=FALSE;
 
@@ -67,6 +68,15 @@ int main(int argc, char **argv)
 
     else if (stricmp(argv[argc-1], "-PHONE")==0)
      use_phone=TRUE;
+
+    else if (stricmp(argv[argc-1], "-HOST")==0)
+     online_host="";
+
+    else if (strnicmp(argv[argc-1], "-HOST=", 6)==0)
+     online_host=argv[argc-1]+6;
+
+    else if (strnicmp(argv[argc-1], "-JOIN=", 6)==0)
+     online_join=argv[argc-1]+6;
 
     else if (stricmp(argv[argc-1], "-INFO")==0)
      get_info=TRUE;
@@ -126,6 +136,21 @@ int main(int argc, char **argv)
   
   read_settings();
 
+  /* Join the online game of somebody else? Then this program only shows
+     what the host sends. */
+
+  if (online_join!=NULL)
+  {
+    init_sound_card();
+    init_sounds();
+    set_volume(sound_volume, 0);
+
+    ta_online_join(online_join);
+  }
+
+  if (online_host!=NULL)
+    ta_online_host(online_host);
+
   /* Start setup screen? */
 
   if (setup_game)
@@ -163,6 +188,8 @@ int main(int argc, char **argv)
 	  "-SETUP          Enter the setup menu.\n"
 	  "-INFO           Displays the help file.\n"
 	  "-PHONE          Use phones on the same network as controllers.\n"
+	  "-HOST           Host an online game, -HOST=port for another port.\n"
+	  "-JOIN=address   Join the online game of a host.\n"
 	  "-DEBUG          Displays memory consumption and frame rate.\n"
 	  "                Might give extra errors during game play.\n\n");
   }

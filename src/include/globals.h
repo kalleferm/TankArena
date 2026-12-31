@@ -26,3 +26,4 @@ extern BITMAP *scrbuf, *panel;
 extern FONT *big_font;
 extern int numprod[num_products];
 extern int shareware;
+extern int online_split;

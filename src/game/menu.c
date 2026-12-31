@@ -109,6 +109,9 @@ void menu(menustruct *m)
       m13_write_text(160-strlen(str)*3, 190, 15, "%s", str);
     }
 
+    if (m==mm && ta_online_status()!=NULL)
+      m13_write_text(160-strlen(ta_online_status())*3, 182, 15, "%s", ta_online_status());
+
     do
     {
       for (y=1; y<max; y++)
