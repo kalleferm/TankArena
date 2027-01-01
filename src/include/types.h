@@ -391,13 +391,18 @@ typedef struct
 /****************************** GENERAL ************************************/
 
 typedef struct
-{ struct object *tk[2];
+{ struct object *tk[MAX_PLAYERS];
   enum {SINGLE, DUAL, DUALVC, MAP} mode;
-  int flag_hunt, tn, id[2], running, exit_game;
+  int flag_hunt, tn, id[MAX_PLAYERS], running, exit_game;
   int winner, gc_good, gc_bad, round, wins[2];
   int end_round, flag_no[2];
   int supermarket_mayhem, mayhem_time;
   int mayhem_cash, mayhem_products;
+
+  /* A deathmatch is mode DUAL with more players, everybody against
+     everybody */
+
+  int deathmatch, players, kills[MAX_PLAYERS];
 } gameinfo;
 
 typedef struct

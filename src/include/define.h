@@ -19,6 +19,10 @@
 #define b_size 		33
 
 #define num_tanks	24
+
+/* The most players in a deathmatch, each one has a view */
+
+#define MAX_PLAYERS	8
 #define num_wagons	8
 #define num_turrets	9
 #define num_weapon 	12

@@ -16,6 +16,7 @@ void dual_game(void)
   objectstruct *o;
   FILE *dual;
   
+  game.deathmatch=FALSE, game.players=2;
   game.mode=DUAL, game.id[0]=-1, game.id[1]=-1, game.wins[0]=0, game.wins[1]=0;
   game.exit_game=FALSE, end_game=FALSE;
 

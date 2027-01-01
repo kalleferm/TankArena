@@ -131,6 +131,19 @@ static void base64(const unsigned char *in, int len, char *out)
   *out = 0;
 }
 
+/* When this computer has one player, every phone is that player: player 2
+   in the one player game and the first player in a deathmatch. Both play
+   with the keys of player 2. Returns -1 when there are two players here.
+*/
+
+static int only_player(void)
+{
+  if (game.mode == SINGLE) return(1);
+  if (game.deathmatch) return(0);
+
+  return(-1);
+}
+
 /****************************** CLIENTS ************************************/
 
 #define now()				net_time()
@@ -200,10 +213,10 @@ static void phone_message(clienttype *c, const char *msg)
 
      if (i >= PLAYER_UP && i <= PLAYER_SHIELD && isdigit((unsigned char)msg[1]))
      {
-       /* The one player game is played with the keys of player 2, there
-	  a phone works whichever player it has selected */
+       /* The keys of player 2 when this computer has one player, there a
+	  phone works whichever player it has selected */
 
-       p = game.mode == SINGLE? 1:c->player;
+       p = only_player() >= 0? 1:c->player;
 
        if (msg[0] == 'd')
 	 press(c, keys[p][i]);
@@ -461,7 +474,7 @@ int ta_phone_stick(int player, int *x, int *y)
 
   for (i = 0; i < MAX_CLIENTS; i++)
     if (server >= 0 && client[i].fd >= 0 && client[i].websocket && client[i].has_stick &&
-	(game.mode == SINGLE? player == 1:client[i].player == player))
+	(only_player() >= 0? player == only_player():client[i].player == player))
     {
       found = TRUE;
 
@@ -484,7 +497,7 @@ int ta_phone_aim(int player, int *x, int *y)
   for (i = 0; i < MAX_CLIENTS; i++)
     if (server >= 0 && client[i].fd >= 0 && client[i].websocket &&
 	(client[i].aim_x != 0 || client[i].aim_y != 0) &&
-	(game.mode == SINGLE? player == 1:client[i].player == player))
+	(only_player() >= 0? player == only_player():client[i].player == player))
     {
       *x = client[i].aim_x, *y = client[i].aim_y;
       return(TRUE);

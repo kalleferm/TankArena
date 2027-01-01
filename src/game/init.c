@@ -12,7 +12,7 @@ extern pictureinfotype pc0[], pc1[], pc2[], pc3[];
 extern int missing, unused;
 
 unsigned char *back[max_back*4], *pstart[8][4], gray[256];
-unsigned char *rock[4][5], *scr, *ubuf, *buf[2], *icons[2][15];
+unsigned char *rock[4][5], *scr, *ubuf, *buf[MAX_PLAYERS], *icons[2][15];
 unsigned char *man[10], *b52pics[4][3][4], *train[num_wagons+1][5];
 unsigned char *zeppelin[8*4*2];
 pictureinfotype *pictures[max_back]={pc0, pc1, pc2, pc3}, *pic;
@@ -103,7 +103,7 @@ void init_screen_buffer(void)
 
   scr = scrbuf->dat;
 
-  for (i=0; i<2; i++)
+  for (i=0; i<MAX_PLAYERS; i++)
    buf[i]=allocate(res_x*res_y);
 
   mapm.g=allocate(max_map_x*max_map_y);

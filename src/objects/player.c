@@ -159,6 +159,14 @@ void prepare_player(objectstruct *o)
 
   o->funct.mwrite=mwrite_player;
 
+  /* In a deathmatch the start points are only places to start, see
+     game/death.c */
+
+  if (game.deathmatch)
+  { o->funct.control=NULL;
+    return;
+  }
+
   switch(game.mode)
   { case DUAL:
      switch(ply.type)

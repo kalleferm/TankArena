@@ -15,6 +15,7 @@ void dual_v_computer_game(void)
   struct ffblk ffblk;
   FILE *mapfile = NULL;
 
+  game.deathmatch=FALSE, game.players=2;
   game.mode=DUALVC, game.id[0]=1, game.id[1]=2;
   game.exit_game=FALSE, game.end_round=tnever, game.winner=0;
   game.gc_good=0, game.gc_bad=0;

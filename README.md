@@ -74,14 +74,14 @@ of the page; "Menus" lets the phone work the menus of the game.
 Everybody on the network who opens the address can press buttons, that is why it is off
 without the option.
 
-## Two players over the internet
+## Playing over the internet
 
-One player hosts, the other joins, each with their own copy of the game (macOS and Windows
+One player hosts, the others join, each with their own copy of the game (macOS and Windows
 can be mixed):
 
 ```
 build/tank -HOST                    the host
-build/tank -JOIN=address            the other player
+build/tank -JOIN=address            the other players
 ```
 
 The host runs the game and works the menus; the main menu says when the other player is
@@ -90,6 +90,22 @@ is no split screen in an online game: each player sees the own tank on the whole
 The host is player 2, the player that joined is player 1, and both play with the keys of
 player 2 on their own keyboard (the arrows, right Shift, ...). Esc on the joining side
 leaves the game.
+
+### Deathmatch
+
+"Deathmatch (online, up to 8)" in the menu of the host starts a game of everybody against
+everybody, with the host and all players that have joined at that moment (up to 7).
+Everybody drives the standard tank and sees the own tank on the whole screen. A tank that
+is destroyed comes back somewhere else in the map after a few seconds. A kill counts for
+the player whose shell, rocket, bomb or soldier did it; the first with 10 kills wins
+(`deathmatch_kills` in `tank.cfg`). Esc on the host stops the match. Any map for two
+players with tanks can be used, the small ones (`WAR`, `HILL1`, `4FOLD`, ...) give the most
+action. The host can also play it alone, to look around.
+
+All tanks look the same; the radar shows the others in red and the arrow at the edge of
+the screen points at the nearest one.
+
+### Connecting
 
 The host must be reachable from the other side on TCP port 7777 (`-HOST=port` and
 `-JOIN=address:port` for another port):
@@ -101,9 +117,9 @@ The host must be reachable from the other side on TCP port 7777 (`-HOST=port` an
 
 Only the host runs the game. It sends the picture for the other player as differences with
 the previous one, the other side sends its controls. That takes up to about 2 Mbit/s of
-upload at the host while tanks are driving, and the other player sees everything one trip
+upload at the host for every player that joined while tanks are driving, and the other player sees everything one trip
 over the internet later, so it plays best with a ping well below 100 ms. Whoever connects
-to the port first is the other player, there is no password.
+to the port can play, there is no password.
 
 ## New levels
 
@@ -134,7 +150,7 @@ of those scripts.
 - Joysticks are untested.
 - `THUNDER.FLI` and `VICTORY.FLI` are not in the repository, those movies are skipped.
 - A build for the browser.
-- The online game has only been tried with both sides on one computer.
+- The online game and the deathmatch have only been tried with all players on one computer.
 
 ## License
 

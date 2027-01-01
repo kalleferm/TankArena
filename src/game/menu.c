@@ -56,6 +56,7 @@ static menustruct ngame[]={{"SELECT GAME MODE", NULL},
 			   {"Player VS Player mode", dual_game},
 			   {"One player VS Computer mode", single_game},
 			   {"Two player VS Computer mode", dual_v_computer_game},
+			   {"Deathmatch (online, up to 8)", deathmatch_game},
 			   {"Leave this menu", NULL},
 			   {NULL, NULL}},
 

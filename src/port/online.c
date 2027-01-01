@@ -1,17 +1,21 @@
-/* Tank Arena SDL3 port: two players over the internet.
+/* Tank Arena SDL3 port: playing over the internet.
 
    One player is the host (option -HOST): this computer runs the game, as
-   always. The other player joins (option -JOIN=address) with the same
+   always. The other players join (option -JOIN=address) with the same
    program, but there it only shows pictures and sends keys:
 
-   - The host sends what the other player has to see. In the menus that is
-     the screen of the host. In a two player game there is no split
-     screen: the host shows the view of player 2 on its own screen and
-     sends the view of player 1 to the other side, both in full size.
+   - The host sends what the other players have to see. In the menus that
+     is the screen of the host. In a game there is no split screen: every
+     player gets the view of the own tank, as large as the screen.
    - The host sends the sounds as "play sample n", the samples themselves
      are in the data files on both sides.
-   - The player that joined sends its controls (up, fire, ...) and the
-     host handles them as the keys of player 1.
+   - A player that joined sends its controls (up, fire, ...).
+
+   Every player that joined has a slot: the number of the view (and the
+   player in the game) it gets. In a two player game the first one that
+   joined is player 1 (slot 0), the host is player 2 and the others just
+   see the screen of the host. In a deathmatch the host is slot 0 and the
+   others get slot 1, 2, ... (see ta_online_start).
 
    Because only one computer runs the game, the two sides can't get out
    of step, whatever the computers and compilers are.
@@ -57,145 +61,160 @@ void play_sound_direct(int sample, int vol, int pan, int freq);
 
 #define HELLO		"TANKARENA"
 
+typedef struct
+{ int fd, hello_done, slot;
+  unsigned held;			/* the controls it holds down */
+
+  unsigned char *out, *in;		/* what has to go out, what came in */
+  int out_len, out_max, in_len, in_max;
+
+  unsigned char *last;			/* the last picture that was sent or received */
+  int last_w, last_h, last_x, last_y;
+
+  PALETTE palette;			/* the last palette that was sent */
+  int palette_sent;
+
+  double view_time, screen_time;	/* when the last view and screen were sent */
+} peertype;
+
+#define MAX_PEERS	(MAX_PLAYERS - 1)
+
 static int host = FALSE;	/* this is the host */
-static int server = -1, peer = -1, hello_done = FALSE;
+static int server = -1;
 static int port = DEFAULT_PORT;
+static int joined = FALSE;	/* this is a player that joined a host */
+static int deathmatch = FALSE;	/* controls go to the slot, not to the keys of player 1 */
 static char address[80] = "";
+
+/* The players that joined. When this is not the host, peer[0] is the host. */
+
+static peertype peer[MAX_PEERS];
+
+#define connected(p)	((p)->fd >= 0 && (p)->hello_done)
 
 /****************************** SENDING ************************************/
 
-/* What still has to go out. When the other side or the line is slow this
-   fills up, and the host skips pictures until it is empty again.
+/* When the other side or the line is slow, what has to go out piles up,
+   and the host skips pictures for that player until it is gone.
 */
 
-static unsigned char *out = NULL;
-static int out_len = 0, out_max = 0;
+static void disconnect(peertype *p);
 
-static void disconnect(void);
-
-static void flush(void)
+static void flush(peertype *p)
 {
   int n;
 
-  while (peer >= 0 && out_len > 0)
+  while (p->fd >= 0 && p->out_len > 0)
   {
-    n = net_write(peer, out, out_len);
+    n = net_write(p->fd, p->out, p->out_len);
 
     if (n < 0)
     {
-      disconnect();
+      disconnect(p);
       return;
     }
 
     if (n == 0)
       return;
 
-    memmove(out, out + n, out_len - n);
-    out_len -= n;
+    memmove(p->out, p->out + n, p->out_len - n);
+    p->out_len -= n;
   }
 }
 
-static void send_message(int type, const unsigned char *data, int len)
+static void send_message(peertype *p, int type, const unsigned char *data, int len)
 {
-  if (peer < 0)
+  if (p->fd < 0)
     return;
 
-  if (out_len + len + 4 > out_max)
+  if (p->out_len + len + 4 > p->out_max)
   {
-    out_max = (out_len + len + 4) * 2;
-    out = realloc(out, out_max);
+    p->out_max = (p->out_len + len + 4) * 2;
+    p->out = realloc(p->out, p->out_max);
 
-    if (out == NULL)
+    if (p->out == NULL)
       error("Allocation error in the online game.\n");
   }
 
-  out[out_len] = type;
-  out[out_len + 1] = len, out[out_len + 2] = len >> 8, out[out_len + 3] = len >> 16;
+  p->out[p->out_len] = type;
+  p->out[p->out_len + 1] = len, p->out[p->out_len + 2] = len >> 8, p->out[p->out_len + 3] = len >> 16;
 
   if (len > 0)
-    memcpy(out + out_len + 4, data, len);
+    memcpy(p->out + p->out_len + 4, data, len);
 
-  out_len += len + 4;
+  p->out_len += len + 4;
 
-  flush();
+  flush(p);
 }
 
-static void send_hello(void)
+static void send_hello(peertype *p)
 {
   unsigned char msg[16];
 
   memcpy(msg, HELLO, 9);
   msg[9] = VERSION;
 
-  send_message('H', msg, 10);
+  send_message(p, 'H', msg, 10);
 }
 
 /****************************** RECEIVING **********************************/
 
-static unsigned char *in = NULL;
-static int in_len = 0, in_max = 0;
+static void handle_message(peertype *p, int type, unsigned char *data, int len);
 
-static void handle_message(int type, unsigned char *data, int len);
-
-static void receive(void)
+static void receive(peertype *p)
 {
   int n, len, used;
 
-  while (peer >= 0)
+  while (p->fd >= 0)
   {
-    if (in_len + 65536 > in_max)
+    if (p->in_len + 65536 > p->in_max)
     {
-      in_max = in_max == 0? 2 * 65536:in_max * 2;
+      p->in_max = p->in_max == 0? 2 * 65536:p->in_max * 2;
 
-      if (in_max > 4 * MAX_FRAME)
+      if (p->in_max > 4 * MAX_FRAME)
       {
-	disconnect();
+	disconnect(p);
 	return;
       }
 
-      in = realloc(in, in_max);
+      p->in = realloc(p->in, p->in_max);
 
-      if (in == NULL)
+      if (p->in == NULL)
 	error("Allocation error in the online game.\n");
     }
 
-    n = net_recv(peer, in + in_len, in_max - in_len);
+    n = net_recv(p->fd, p->in + p->in_len, p->in_max - p->in_len);
 
     if (n < 0)
     {
-      disconnect();
+      disconnect(p);
       return;
     }
 
     if (n == 0)
       break;
 
-    in_len += n;
+    p->in_len += n;
   }
 
-  for (used = 0; peer >= 0 && in_len - used >= 4; used += len + 4)
+  for (used = 0; p->fd >= 0 && p->in_len - used >= 4; used += len + 4)
   {
-    len = in[used + 1] | (in[used + 2] << 8) | (in[used + 3] << 16);
+    len = p->in[used + 1] | (p->in[used + 2] << 8) | (p->in[used + 3] << 16);
 
-    if (in_len - used < len + 4)
+    if (p->in_len - used < len + 4)
       break;
 
-    handle_message(in[used], in + used + 4, len);
+    handle_message(p, p->in[used], p->in + used + 4, len);
   }
 
-  if (peer >= 0 && used > 0)
+  if (p->fd >= 0 && used > 0)
   {
-    memmove(in, in + used, in_len - used);
-    in_len -= used;
+    memmove(p->in, p->in + used, p->in_len - used);
+    p->in_len -= used;
   }
 }
 
 /****************************** PICTURES ***********************************/
-
-/* The last picture that was sent (host) or received (other side) */
-
-static unsigned char *last = NULL, *work = NULL;
-static int last_w = 0, last_h = 0, last_x = 0, last_y = 0;
 
 static int put_number(unsigned char *p, unsigned n)
 {
@@ -234,13 +253,13 @@ static int get_number(const unsigned char *p, const unsigned char *end, unsigned
    picture is 0.
 */
 
-static void make_reference(unsigned char *ref, int w, int h, int dx, int dy, int key)
+static void make_reference(peertype *p, unsigned char *ref, int w, int h, int dx, int dy, int key)
 {
   int x0, x1, y;
 
   memset(ref, 0, w * h);
 
-  if (key || last == NULL || abs(dx) >= w || abs(dy) >= h)
+  if (key || p->last == NULL || abs(dx) >= w || abs(dy) >= h)
     return;
 
   x0 = dx < 0? -dx:0;
@@ -248,20 +267,19 @@ static void make_reference(unsigned char *ref, int w, int h, int dx, int dy, int
 
   for (y = 0; y < h; y++)
     if (y + dy >= 0 && y + dy < h)
-      memcpy(ref + y * w + x0, last + (y + dy) * w + x0 + dx, x1 - x0);
+      memcpy(ref + y * w + x0, p->last + (y + dy) * w + x0 + dx, x1 - x0);
 }
 
-static void keep(const unsigned char *pic, int w, int h, int x, int y)
+static void keep(peertype *p, const unsigned char *pic, int w, int h, int x, int y)
 {
-  if (last == NULL || last_w != w || last_h != h)
+  if (p->last == NULL || p->last_w != w || p->last_h != h)
   {
-    free(last), free(work);
-    last = allocate(w * h);
-    work = allocate(w * h * 2 + 64);
+    free(p->last);
+    p->last = allocate(w * h);
   }
 
-  memcpy(last, pic, w * h);
-  last_w = w, last_h = h, last_x = x, last_y = y;
+  memcpy(p->last, pic, w * h);
+  p->last_w = w, p->last_h = h, p->last_x = x, p->last_y = y;
 }
 
 /* Send a picture of w x h, pitch bytes for every line. It is meant for a
@@ -269,20 +287,20 @@ static void keep(const unsigned char *pic, int w, int h, int x, int y)
    world (to find out how far it scrolled).
 */
 
-static void send_picture(unsigned char **line, int w, int h, int screen_w, int screen_h, int x, int y)
+static void send_picture(peertype *p, unsigned char **line, int w, int h, int screen_w, int screen_h, int x, int y)
 {
   static unsigned char *ref = NULL, *cur = NULL, *msg = NULL;
   static int size = 0;
   int key, dx, dy, i, j, n, len, same;
 
-  if (peer < 0 || !hello_done || w <= 0 || h <= 0 || w * h > MAX_FRAME)
+  if (!connected(p) || w <= 0 || h <= 0 || w * h > MAX_FRAME)
     return;
 
   /* The other side is behind, skip this one */
 
-  flush();
+  flush(p);
 
-  if (out_len > 0)
+  if (p->fd < 0 || p->out_len > 0)
     return;
 
   n = w * h;
@@ -297,13 +315,13 @@ static void send_picture(unsigned char **line, int w, int h, int screen_w, int s
   for (j = 0; j < h; j++)
     memcpy(cur + j * w, line[j], w);
 
-  key = last == NULL || last_w != w || last_h != h;
-  dx = x - last_x, dy = y - last_y;
+  key = p->last == NULL || p->last_w != w || p->last_h != h;
+  dx = x - p->last_x, dy = y - p->last_y;
 
   if (abs(dx) > 32000 || abs(dy) > 32000)
     dx = 0, dy = 0;
 
-  make_reference(ref, w, h, dx, dy, key);
+  make_reference(p, ref, w, h, dx, dy, key);
 
   msg[0] = w, msg[1] = w >> 8, msg[2] = h, msg[3] = h >> 8;
   msg[4] = screen_w, msg[5] = screen_w >> 8, msg[6] = screen_h, msg[7] = screen_h >> 8;
@@ -331,39 +349,37 @@ static void send_picture(unsigned char **line, int w, int h, int screen_w, int s
       msg[len++] = cur[i] ^ ref[i];
   }
 
-  keep(cur, w, h, x, y);
+  keep(p, cur, w, h, x, y);
 
-  send_message('F', msg, len);
+  send_message(p, 'F', msg, len);
 }
 
-static void send_palette(void)
+static void send_palette(peertype *p)
 {
-  static PALETTE sent;
-  static int first = TRUE;
   unsigned char msg[768];
-  PALETTE p;
+  PALETTE pal;
   int i;
 
-  if (peer < 0 || !hello_done)
+  if (!connected(p))
     return;
 
-  get_palette(p);
+  get_palette(pal);
 
-  for (i = 0; i < 256; i++)
-    msg[i * 3] = p[i].r, msg[i * 3 + 1] = p[i].g, msg[i * 3 + 2] = p[i].b;
-
-  if (first || last == NULL || memcmp(sent, p, sizeof(PALETTE)) != 0)
+  if (!p->palette_sent || memcmp(p->palette, pal, sizeof(PALETTE)) != 0)
   {
-    memcpy(sent, p, sizeof(PALETTE));
-    first = FALSE;
+    for (i = 0; i < 256; i++)
+      msg[i * 3] = pal[i].r, msg[i * 3 + 1] = pal[i].g, msg[i * 3 + 2] = pal[i].b;
 
-    send_message('P', msg, 768);
+    memcpy(p->palette, pal, sizeof(PALETTE));
+    p->palette_sent = TRUE;
+
+    send_message(p, 'P', msg, 768);
   }
 }
 
 /* Show a picture that was received */
 
-static void show_picture(unsigned char *data, int len)
+static void show_picture(peertype *q, unsigned char *data, int len)
 {
   static unsigned char *ref = NULL;
   static int size = 0;
@@ -383,7 +399,7 @@ static void show_picture(unsigned char *data, int len)
   if (w <= 0 || h <= 0 || n > MAX_FRAME || screen_w < w || screen_h < h || screen_w > 2048 || screen_h > 2048)
     return;
 
-  if (!key && (last == NULL || last_w != w || last_h != h))
+  if (!key && (q->last == NULL || q->last_w != w || q->last_h != h))
     return;
 
   if (n > size)
@@ -393,7 +409,7 @@ static void show_picture(unsigned char *data, int len)
     size = n;
   }
 
-  make_reference(ref, w, h, dx, dy, key);
+  make_reference(q, ref, w, h, dx, dy, key);
 
   for (p = data + 13, i = 0; i < n && p < end; )
   {
@@ -409,7 +425,7 @@ static void show_picture(unsigned char *data, int len)
       ref[i] ^= *p;
   }
 
-  keep(ref, w, h, 0, 0);
+  keep(q, ref, w, h, 0, 0);
 
   if (screen->w != screen_w || screen->h != screen_h)
     set_gfx_mode(GFX_AUTODETECT, screen_w, screen_h, 0, 0);
@@ -425,79 +441,100 @@ static void show_picture(unsigned char *data, int len)
 
 /****************************** MESSAGES ***********************************/
 
-static unsigned held = 0;	/* the controls the other side holds down */
+/* Who presses the keys of player 1 when there is no deathmatch: the first
+   player that joined.
+*/
 
-static void release_controls(void)
+static peertype *first_peer(void)
+{
+  int i;
+
+  for (i = 0; i < MAX_PEERS; i++)
+    if (connected(&peer[i]))
+      return(&peer[i]);
+
+  return(NULL);
+}
+
+static void control(peertype *p, int c, int down)
+{
+  if (deathmatch)
+  {
+    if (p->slot > 0)
+      set_control_later(p->slot, c, down);
+  }
+  else if (p == first_peer() && keys[0][c] != 0)
+    ta_store_key(down? keys[0][c]:(keys[0][c] | 0x80));
+}
+
+static void release_controls(peertype *p)
 {
   int i;
 
   for (i = PLAYER_UP; i <= PLAYER_SHIELD; i++)
-    if ((held & (1 << i)) && keys[0][i] != 0)
-      ta_store_key(keys[0][i] | 0x80);
+    if (p->held & (1 << i))
+      control(p, i, FALSE);
 
-  held = 0;
+  p->held = 0;
 }
 
-static void disconnect(void)
+static void disconnect(peertype *p)
 {
-  if (peer >= 0)
+  if (p->fd >= 0)
   {
-    net_close(peer);
-    peer = -1;
-
     if (host)
     {
-      release_controls();
-      printf("Online game: the other player left.\n");
+      release_controls(p);
+      printf("Online game: a player left.\n");
     }
+
+    net_close(p->fd);
   }
 
-  hello_done = FALSE;
-  in_len = 0, out_len = 0;
+  free(p->last);
 
-  free(last);
-  last = NULL;
+  p->fd = -1, p->hello_done = FALSE, p->slot = -1, p->held = 0;
+  p->in_len = 0, p->out_len = 0;
+  p->last = NULL, p->palette_sent = FALSE;
 }
 
-static void handle_message(int type, unsigned char *data, int len)
+static void handle_message(peertype *p, int type, unsigned char *data, int len)
 {
-  PALETTE p;
+  PALETTE pal;
   int i;
 
-  if (!hello_done)
+  if (!p->hello_done)
   {
     if (type != 'H' || len < 10 || memcmp(data, HELLO, 9) != 0 || data[9] != VERSION)
     {
       if (!host)
 	error("The host runs another version of Tank Arena.\n");
 
-      disconnect();
+      disconnect(p);
       return;
     }
 
-    hello_done = TRUE;
+    p->hello_done = TRUE;
 
     if (host)
-      printf("Online game: the other player joined.\n");
+      printf("Online game: a player joined.\n");
 
     return;
   }
 
   if (host)
   {
-    /* A control of the other player becomes a key of player 1 */
-
-    if (type == 'K' && len >= 2 && data[0] <= PLAYER_SHIELD && keys[0][data[0]] != 0)
+    if (type == 'K' && len >= 2 && data[0] <= PLAYER_SHIELD)
     {
-      if (data[1] && !(held & (1 << data[0])))
+      if (data[1] && !(p->held & (1 << data[0])))
       {
-	held |= 1 << data[0];
-	ta_store_key(keys[0][data[0]]);
+	p->held |= 1 << data[0];
+	control(p, data[0], TRUE);
       }
-      else if (!data[1] && (held & (1 << data[0])))
+      else if (!data[1] && (p->held & (1 << data[0])))
       {
-	held &= ~(1 << data[0]);
-	ta_store_key(keys[0][data[0]] | 0x80);
+	p->held &= ~(1 << data[0]);
+	control(p, data[0], FALSE);
       }
     }
   }
@@ -507,14 +544,14 @@ static void handle_message(int type, unsigned char *data, int len)
      if (len >= 768)
      {
        for (i = 0; i < 256; i++)
-	 p[i].r = data[i * 3] & 63, p[i].g = data[i * 3 + 1] & 63, p[i].b = data[i * 3 + 2] & 63;
+	 pal[i].r = data[i * 3] & 63, pal[i].g = data[i * 3 + 1] & 63, pal[i].b = data[i * 3 + 2] & 63;
 
-       set_palette(p);
+       set_palette(pal);
      }
      break;
 
     case 'F':
-     show_picture(data, len);
+     show_picture(p, data, len);
      break;
 
     case 'S':
@@ -526,13 +563,24 @@ static void handle_message(int type, unsigned char *data, int len)
 
 /****************************** HOST ***************************************/
 
-static double view_time = 0;	/* when the last view of a player was sent */
+static void no_peers(void)
+{
+  int i;
+
+  for (i = 0; i < MAX_PEERS; i++)
+  {
+    memset(&peer[i], 0, sizeof(peertype));
+    peer[i].fd = -1, peer[i].slot = -1;
+  }
+}
 
 /* option: nothing or a port number */
 
 void ta_online_host(const char *option)
 {
   char ip[40];
+
+  no_peers();
 
   if (option != NULL && atoi(option) > 0)
     port = atoi(option);
@@ -550,8 +598,22 @@ void ta_online_host(const char *option)
   net_address(ip, sizeof(ip));
   snprintf(address, sizeof(address), "%s:%d", ip[0] == 0? "localhost":ip, port);
 
-  printf("Online game: waiting for the other player on port %d.\n"
+  printf("Online game: waiting for other players on port %d.\n"
 	 "On your own network the address to join is %s.\n\n", port, address);
+}
+
+/* The number of players that joined */
+
+int ta_online_connected(void)
+{
+  int i, n = 0;
+
+  if (host)
+    for (i = 0; i < MAX_PEERS; i++)
+      if (connected(&peer[i]))
+	n++;
+
+  return(n);
 }
 
 /* A line for the main menu, NULL when this is not a host */
@@ -559,105 +621,139 @@ void ta_online_host(const char *option)
 const char *ta_online_status(void)
 {
   static char str[80];
+  int n = ta_online_connected();
 
   if (!host)
     return(NULL);
 
-  if (peer >= 0 && hello_done)
-    return("ONLINE GAME: THE OTHER PLAYER IS CONNECTED");
-
-  snprintf(str, sizeof(str), "ONLINE GAME: WAITING ON PORT %d", port);
+  if (n == 0)
+    snprintf(str, sizeof(str), "ONLINE GAME: WAITING ON PORT %d", port);
+  else
+    snprintf(str, sizeof(str), "ONLINE GAME: %d PLAYER%s JOINED", n, n == 1? "":"S");
 
   return(str);
 }
 
-/* The other player is there: no split screen, everybody gets a full view */
+/* A game starts: give the players that are connected now their slot.
+   Returns the number of players that got one.
 
-int ta_online_connected(void)
+   In a deathmatch the host is slot 0 and the others get 1, 2, ... and
+   their controls go straight to their slot. Otherwise the first one is
+   player 1 (slot 0) and its controls are the keys of player 1.
+*/
+
+int ta_online_start(int dm)
 {
-  return(host && peer >= 0 && hello_done);
+  int i, n = 0;
+
+  for (i = 0; i < MAX_PEERS; i++)
+    release_controls(&peer[i]);
+
+  deathmatch = dm;
+
+  for (i = 0; i < MAX_PEERS; i++)
+  {
+    peer[i].slot = -1;
+
+    if (host && connected(&peer[i]) && (dm || n == 0))
+      peer[i].slot = dm? ++n:(n++, 0);
+  }
+
+  return(n);
+}
+
+void ta_online_stop(void)
+{
+  ta_online_start(FALSE);
 }
 
 void ta_online_poll(void)
 {
-  int fd;
+  int fd, i;
+
+  if (!host && !joined)
+    return;
 
   if (host)
     while ((fd = net_accept(server)) >= 0)
     {
-      /* There is only room for one */
+      for (i = 0; i < MAX_PEERS && peer[i].fd >= 0; i++);
 
-      if (peer >= 0)
+      if (i == MAX_PEERS)
       {
 	net_close(fd);
 	continue;
       }
 
-      peer = fd;
-      hello_done = FALSE;
-      in_len = 0, out_len = 0;
+      disconnect(&peer[i]);
+      peer[i].fd = fd;
 
-      send_hello();
+      send_hello(&peer[i]);
     }
 
-  if (peer >= 0)
-  {
-    receive();
-    flush();
-  }
+  for (i = 0; i < MAX_PEERS; i++)
+    if (peer[i].fd >= 0)
+    {
+      receive(&peer[i]);
+      flush(&peer[i]);
+    }
 }
 
-/* The view of player 1 in a two player game, called for every picture
-   the game makes. x, y is the position of the view in the world.
+/* The view of the player in a slot, called for every picture the game
+   makes. x, y is the position of the view in the world.
 */
 
-void ta_online_view(BITMAP *b, int w, int h, int x, int y)
+void ta_online_view(int slot, BITMAP *b, int w, int h, int x, int y)
 {
-  if (!ta_online_connected())
-    return;
+  int i;
 
-  view_time = net_time();
+  for (i = 0; i < MAX_PEERS; i++)
+    if (host && connected(&peer[i]) && peer[i].slot == slot)
+    {
+      peer[i].view_time = net_time();
 
-  send_palette();
-  send_picture(b->line, w, h, res_x, res_y, x, y);
+      send_palette(&peer[i]);
+      send_picture(&peer[i], b->line, w, h, res_x, res_y, x, y);
+    }
 }
 
-/* The screen of the host, called whenever it is shown. It is sent when
-   the game is not sending views: in the menus, while selecting tanks and
-   in a one player game.
+/* The screen of the host, called whenever it is shown. It goes to the
+   players that don't get a view at the moment: everybody in the menus
+   and while selecting tanks, and those without a slot during a game.
 */
 
 void ta_online_screen(BITMAP *b, int w, int h)
 {
-  static double sent = 0;
   double now;
+  int i;
 
-  if (!ta_online_connected())
+  if (!host)
     return;
 
   now = net_time();
 
-  if (now - view_time < 0.25 || now - sent < 0.03)
-    return;
+  for (i = 0; i < MAX_PEERS; i++)
+    if (connected(&peer[i]) && now - peer[i].view_time >= 0.25 && now - peer[i].screen_time >= 0.03)
+    {
+      peer[i].screen_time = now;
 
-  sent = now;
-
-  send_palette();
-  send_picture(b->line, w, h, w, h, 0, 0);
+      send_palette(&peer[i]);
+      send_picture(&peer[i], b->line, w, h, w, h, 0, 0);
+    }
 }
 
-/* A sound for the other player */
+/* A sound for the player in a slot, slot -1 is everybody */
 
-void ta_online_sound(int sample, int vol, int pan, int freq)
+void ta_online_sound(int slot, int sample, int vol, int pan, int freq)
 {
   unsigned char msg[5];
-
-  if (!ta_online_connected())
-    return;
+  int i;
 
   msg[0] = sample, msg[1] = vol, msg[2] = pan, msg[3] = freq, msg[4] = freq >> 8;
 
-  send_message('S', msg, 5);
+  for (i = 0; i < MAX_PEERS; i++)
+    if (host && connected(&peer[i]) && (slot < 0 || peer[i].slot == slot))
+      send_message(&peer[i], 'S', msg, 5);
 }
 
 /****************************** THE OTHER SIDE *****************************/
@@ -669,10 +765,14 @@ void ta_online_sound(int sample, int vol, int pan, int freq)
 
 void ta_online_join(const char *option)
 {
+  peertype *p = &peer[0];
   char name[80], *colon;
   unsigned char msg[2];
   unsigned k;
   int i;
+
+  no_peers();
+  joined = TRUE;
 
   snprintf(name, sizeof(name), "%s", option);
 
@@ -686,27 +786,27 @@ void ta_online_join(const char *option)
 
   printf("Online game: connecting to %s, port %d...\n", name, port);
 
-  peer = net_connect(name, port);
+  p->fd = net_connect(name, port);
 
-  if (peer < 0)
+  if (p->fd < 0)
     error("Unable to connect to %s, port %d.\n", name, port);
 
   printf("Connected. Your keys are those of player 2 (see -SETUP), ESC leaves the game.\n\n");
 
-  send_hello();
+  send_hello(p);
 
   for (;;)
   {
-    receive();
+    receive(p);
 
-    if (peer < 0)
+    if (p->fd < 0)
       error("The connection with the host is lost.\n");
 
     for (k = scan_key(); k != 0xffff; k = scan_key())
     {
       if (k == RKEY_ESC)
       {
-	disconnect();
+	disconnect(p);
 	exit(0);
       }
 
@@ -716,11 +816,11 @@ void ta_online_join(const char *option)
 	if ((k & 0xff7f) == keys[1][i] && keys[1][i] != 0)
 	{
 	  msg[0] = i, msg[1] = (k & 0x80) == 0;
-	  send_message('K', msg, 2);
+	  send_message(p, 'K', msg, 2);
 	}
     }
 
-    flush();
+    flush(p);
     ta_idle();
   }
 }

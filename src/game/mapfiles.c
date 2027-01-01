@@ -14,8 +14,8 @@ void reset_game(void)
 
   game.running=FALSE;
   game.flag_hunt=FALSE;
-  game.tk[0]=NULL;
-  game.tk[1]=NULL;
+  for (i = 0; i < MAX_PLAYERS; i++)
+    game.tk[i]=NULL;
   game.flag_no[0] = 0;
   game.flag_no[1] = 0;
   game.supermarket_mayhem = FALSE;

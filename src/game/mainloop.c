@@ -35,7 +35,7 @@ void game_control(void)
 #define o game.tk[tn]
 
 void write_screen(void)
-{ int i, x, y, start_x, start_y, nw = game.mode==SINGLE? 1:2;
+{ int i, x, y, start_x, start_y, nw = num_views();
   static int count=0, frames=0;
   static float speed=0;
   char *p;
@@ -70,7 +70,7 @@ void write_screen(void)
       if (!tdone(tnk.lock.fired))
        tank_write_marker(o);
 
-      if (game.winner==(game.mode==DUAL? (tn^1):2) && !map.night)
+      if ((game.deathmatch? (game.winner>=0 && game.winner!=tn):game.winner==(game.mode==DUAL? (tn^1):2)) && !map.night)
        b_convert(scr, gray, buf_x*buf_y);
       
       if (show_radar && !game.supermarket_mayhem)
@@ -103,12 +103,8 @@ void write_screen(void)
 
     /* Online: the view of player 1 goes to the other side */
 
-    if (online_split && nw == 2)
-    { if (tn == 0)
-	ta_online_view(scrbuf, buf_x, buf_y, ssx, ssy);
-      else
-	blit(scrbuf, screen, 0, 0, start_x, active_page*res_y+start_y, buf_x, buf_y);
-    }
+    if (online_split && nw > 1 && tn != local_view)
+      ta_online_view(tn, scrbuf, buf_x, buf_y, ssx, ssy);
     else blit(scrbuf, screen, 0, 0, start_x, active_page*res_y+start_y, buf_x, buf_y);
   }
 

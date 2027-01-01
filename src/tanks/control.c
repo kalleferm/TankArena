@@ -20,7 +20,7 @@ static void hit_wreck(objectstruct *o, int power, int type)
 
     create_sound_absolute(o->x, o->y, SND_EXPLODE);
 
-    for (i=0; i<2; i++)
+    for (i=0; i<MAX_PLAYERS; i++)
      if (game.tk[i]==o)
       game.tk[i]=NULL;
 
@@ -442,7 +442,7 @@ static void tank_effects(objectstruct *o)
 static void tank_refill(objectstruct *o)
 { int i;
 
-  if (tnk.und.in_base && tnk.weap.reload && tnk.shield.armor>0)
+  if (tnk.und.in_base && tnk.weap.reload && tnk.shield.armor>0 && o->owner!=NULL)
   { if (o->owner->d.pl.weap.active)
     { for (i=0; i<num_weapon; i++)
        if (tnk.weap.nw[i]<o->owner->d.pl.weap.nw[i])
@@ -484,7 +484,7 @@ void control_tank(objectstruct *o)
       tank_marker_control(o);
     }
     else
-    { if (rel_or_dir[tnk.contr.num]==0 && !phone_controls(tnk.contr.num))
+    { if (tnk.contr.num>=2 || (rel_or_dir[tnk.contr.num]==0 && !phone_controls(tnk.contr.num)))
        copy_controls_relative(o);
        else copy_controls_direct(o);
 

@@ -6,6 +6,13 @@
 
 #define tnk o->d.tk
 
+/* Who is to blame while an object is being hit: the owner of the bullet,
+   mine, etc. NULL when nobody is known. Used to count the kills in a
+   deathmatch.
+*/
+
+objectstruct *hit_by=NULL;
+
 static int determine_hit(objectstruct *o, int type, objectstruct *owner)
 { switch(o->type)
   { case TANK_TYPE:
@@ -45,14 +52,14 @@ int check_obj_hit_point(objectstruct *owner, int x, int y, int type, int power)
 
       if (x2>=0 && x2<b_size && y2>=0 && y2<b_size &&
 	  *(tnk.tank->pic[tnk.motion.dir]+x2+y2*b_size)!=0xff)
-      { hit_obj_for(o, x, y, type, power);
+      { hit_by=owner, hit_obj_for(o, x, y, type, power);
 	return(TRUE);
       }
     }
 
     else if (in_radius(o->x+16-x, o->y+16-y, o->r) &&
 	     determine_hit(o, type, owner))
-     hit_obj_for(o, x, y, type, power);
+     hit_by=owner, hit_obj_for(o, x, y, type, power);
   }
 
   return(FALSE);
@@ -65,7 +72,7 @@ int check_obj_hit_radius(objectstruct *owner, int x, int y, int r, int type, int
   for (o=obj; o!=NULL; o=o->next)
    if (o!=owner && o->r!=0 && in_radius(o->x+16-x, o->y+16-y, r>o->r? r:o->r) &&
        determine_hit(o, type, owner))
-   { hit_obj_for(o, x, y, type, power);
+   { hit_by=owner, hit_obj_for(o, x, y, type, power);
      h=TRUE;
    }
 
@@ -104,7 +111,7 @@ int line_obj_hit_point(objectstruct *owner, int x1, int y1, int *x2, int *y2, in
       { x3+=rx, y3+=ry, x4+=rx, y4+=ry;
 
 	if (x3>=0 && x3<b_size && y3>=0 && y3<b_size && *(p+x3+y3*b_size)!=0xff)
-	{ hit_obj_for(o, x4, y4, type, power);
+	{ hit_by=owner, hit_obj_for(o, x4, y4, type, power);
 	  tank_add_impulse(o, a16torad(dir), power);
 
 	  *x2=x4, *y2=y4;
@@ -125,7 +132,7 @@ int line_obj_hit_point(objectstruct *owner, int x1, int y1, int *x2, int *y2, in
       *x2=x1+t, *y2=y1+a*t;
 
       if (determine_hit(o, type, owner))
-      { hit_obj_for(o, *x2, *y2, type, power);
+      { hit_by=owner, hit_obj_for(o, *x2, *y2, type, power);
 	return(TRUE);
       }
     }
@@ -156,7 +163,7 @@ int line_obj_hit_radius(objectstruct *owner, int x1, int y1, int *x2, int *y2, i
     *x2=x1+t, *y2=y1+a*t;
 
     if (determine_hit(o, type, owner))
-    { hit_obj_for(o, *x2, *y2, type, power);
+    { hit_by=owner, hit_obj_for(o, *x2, *y2, type, power);
       h=TRUE;
     }
   }
@@ -189,4 +196,6 @@ void hit_obj_for(objectstruct *o, int x, int y, int type, int power)
 
   if (o->funct.hit!=NULL)
    o->funct.hit(o, power, type);
+
+  hit_by=NULL;
 }

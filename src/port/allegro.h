@@ -118,9 +118,11 @@ void ta_online_join(const char *option);
 void ta_online_poll(void);
 int ta_online_connected(void);
 const char *ta_online_status(void);
-void ta_online_view(BITMAP *b, int w, int h, int x, int y);
+void ta_online_view(int slot, BITMAP *b, int w, int h, int x, int y);
+int ta_online_start(int deathmatch);
+void ta_online_stop(void);
 void ta_online_screen(BITMAP *b, int w, int h);
-void ta_online_sound(int sample, int vol, int pan, int freq);
+void ta_online_sound(int slot, int sample, int vol, int pan, int freq);
 
 /****************************** CONFIG *************************************/
 

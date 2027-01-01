@@ -3,7 +3,7 @@
 #include <tank.h>
 	 
 extern int pl_tanks[2], lose, rnds, max_effects, max_parts, grab_no;
-extern int gamcor, victory_count, race_laps, show_radar;
+extern int gamcor, victory_count, race_laps, show_radar, deathmatch_kills;
 extern char single_code[], dual_v_computer_code[], dual_map_name[];
 extern char edit_map_name[];
 
@@ -28,6 +28,7 @@ static struct
 	 {"loser_tank", DEC_LONG, &lose},
 	 {"number_rounds", DEC_LONG, &rnds},
 	 {"number_laps", DEC_LONG, &race_laps},
+	 {"deathmatch_kills", DEC_LONG, &deathmatch_kills},
 	 {"dual_map_name", STRING, &dual_map_name},
 	 {"edit_map_name", STRING, &edit_map_name},
 	 {"single_code", STRING, &single_code},

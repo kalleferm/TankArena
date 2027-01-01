@@ -150,6 +150,9 @@ static void hit_tank(objectstruct *o, int power, int type)
     modify_goal_counter(other_tanks? o->gc:-100);
     o->gc=0;
 
+    if (game.deathmatch)
+      deathmatch_kill(o, hit_by);
+
     /* do nuke for atomic tank */
 
     if (tnk.tank == &tank[21])

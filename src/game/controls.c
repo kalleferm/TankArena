@@ -15,17 +15,17 @@
 
 typedef struct
 { char fire, shield;
-} buttonstatus[2];
+} buttonstatus[MAX_PLAYERS];
 
 typedef struct
 { char up, down, left, right;
   char aim_left, aim_right, weapon_left, weapon_right;
-} keystatus[2];
+} keystatus[MAX_PLAYERS];
 
 typedef struct
 { int x, y;
   char aim, weapon;
-} joystatus[2];
+} joystatus[MAX_PLAYERS];
 
 extern int gamcor;
 
@@ -55,9 +55,12 @@ static buttonstatus bs;
    direction of the stick.
 */
 
-static int phone[2];
+static int phone[MAX_PLAYERS];
 
-#define use_keys(i)    (key_or_joy[i]==CONTR_KEY && !phone[i])
+/* Only the first two players can have a joystick or a phone, the others
+   are players of an online deathmatch */
+
+#define use_keys(i)    ((i)>=2 || (key_or_joy[i]==CONTR_KEY && !phone[i]))
 
 int phone_controls(int n)
 { return(n>=0 && n<2 && phone[n]);
@@ -105,10 +108,74 @@ void reset_control(int n)
   js[n].weapon=0;
 }
 
+/* A control (PLAYER_UP .. PLAYER_SHIELD) of player n is pressed or
+   released. 0x01 says it is down, 0x10 that it was pressed in this round
+   of the game, so a short tap is not missed.
+*/
+
+void set_control(int n, int control, int down)
+{ char *c;
+
+  if (n<0 || n>=MAX_PLAYERS)
+   return;
+
+  switch(control)
+  { case PLAYER_UP:	      c=&ks[n].up; break;
+    case PLAYER_DOWN:	      c=&ks[n].down; break;
+    case PLAYER_LEFT:	      c=&ks[n].left; break;
+    case PLAYER_RIGHT:	      c=&ks[n].right; break;
+    case PLAYER_FIRE:	      c=&bs[n].fire; break;
+    case PLAYER_AIM_LEFT:     c=&ks[n].aim_left; break;
+    case PLAYER_AIM_RIGHT:    c=&ks[n].aim_right; break;
+    case PLAYER_WEAPON_LEFT:  c=&ks[n].weapon_left; break;
+    case PLAYER_WEAPON_RIGHT: c=&ks[n].weapon_right; break;
+    case PLAYER_SHIELD:       c=&bs[n].shield; break;
+    default:		      return;
+  }
+
+  if (down)
+   *c=0x11;
+   else *c&=0x10;
+}
+
+/* Controls that come in over the network are kept until the game reads
+   the controls, like the keys in the keyboard buffer. Otherwise a tap
+   that arrives in between is gone before the game has seen it.
+*/
+
+#define MAX_LATER 256
+
+static struct
+{ char n, control, down;
+} later[MAX_LATER];
+
+static int num_later=0;
+
+void set_control_later(int n, int control, int down)
+{ if (num_later<MAX_LATER)
+  { later[num_later].n=n;
+    later[num_later].control=control;
+    later[num_later].down=down;
+    num_later++;
+  }
+}
+
+/* The player that plays with a set of keys. In a deathmatch this computer
+   has one player, the first, and it plays with the keys of player 2 (as in
+   the one player game).
+*/
+
+static int player_of_keys(int i)
+{ if (game.deathmatch)
+   return(i==1? 0:-1);
+
+  return(i);
+}
+
 void reset_controls(void)
 { int i;
 
-  for (i=0; i<2; i++)
+  for (i=0; i<MAX_PLAYERS; i++)
     reset_control(i);
 }
 
@@ -119,7 +186,7 @@ void read_controls(void)
   int x, y;
   int i;
 
-  for (i=0; i<2; i++)
+  for (i=0; i<MAX_PLAYERS; i++)
   { ks[i].left&=0x01;
     ks[i].right&=0x01;
     ks[i].up&=0x01;
@@ -263,76 +330,24 @@ void read_controls(void)
       }
     }
 
-    else if ((k&0x80)==0)
-    { for (i=0; i<2; i++)
-      { if (k==keys[i][PLAYER_UP])
-	 ks[i].up=0x11;
-
-	else if (k==keys[i][PLAYER_DOWN])
-	 ks[i].down=0x11;
-
-	else if (k==keys[i][PLAYER_LEFT])
-	 ks[i].left=0x11;
-
-	else if (k==keys[i][PLAYER_RIGHT])
-	 ks[i].right=0x11;
-
-        else if (k==keys[i][PLAYER_FIRE])
-	 bs[i].fire=0x11;
-
-	else if (k==keys[i][PLAYER_AIM_LEFT])
-	 ks[i].aim_left=0x11;
-
-        else if (k==keys[i][PLAYER_AIM_RIGHT])
-	 ks[i].aim_right=0x11;
-
-	else if (k==keys[i][PLAYER_WEAPON_LEFT])
-	 ks[i].weapon_left=0x11;
-
-        else if (k==keys[i][PLAYER_WEAPON_RIGHT])
-	 ks[i].weapon_right=0x11;
-
-	else if (k==keys[i][PLAYER_SHIELD])
-	 bs[i].shield=0x11;
-      }
-    }
-
     else
-    { k&=0xff7f;
+    { /* a key of one of the players, pressed or released */
 
       for (i=0; i<2; i++)
-      { if (k==keys[i][PLAYER_UP])
-	 ks[i].up&=0x10;
-
-	else if (k==keys[i][PLAYER_DOWN])
-	 ks[i].down&=0x10;
-
-	else if (k==keys[i][PLAYER_LEFT])
-	 ks[i].left&=0x10;
-
-	else if (k==keys[i][PLAYER_RIGHT])
-	 ks[i].right&=0x10;
-
-        else if (k==keys[i][PLAYER_FIRE])
-	 bs[i].fire&=0x10;
-
-	else if (k==keys[i][PLAYER_AIM_LEFT])
-	 ks[i].aim_left&=0x10;
-
-        else if (k==keys[i][PLAYER_AIM_RIGHT])
-	 ks[i].aim_right&=0x10;
-
-	else if (k==keys[i][PLAYER_WEAPON_LEFT])
-	 ks[i].weapon_left&=0x10;
-
-        else if (k==keys[i][PLAYER_WEAPON_RIGHT])
-	 ks[i].weapon_right&=0x10;
-
-	else if (k==keys[i][PLAYER_SHIELD])
-	 bs[i].shield&=0x10;
-      }
+       for (x=PLAYER_UP; x<=PLAYER_SHIELD; x++)
+	if ((k&0xff7f)==keys[i][x])
+	{ set_control(player_of_keys(i), x, (k&0x80)==0);
+	  break;
+	}
     }
   }
+
+  /* the controls of the players of an online deathmatch */
+
+  for (i=0; i<num_later; i++)
+   set_control(later[i].n, later[i].control, later[i].down);
+
+  num_later=0;
 }
 
 void clear_controls(objectstruct *o)

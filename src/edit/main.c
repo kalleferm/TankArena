@@ -631,6 +631,7 @@ void edit_map(void)
   int x, y, b1, b2=0;
 
   active_mnu=edit_mnu, smx=0, smy=0, stx=0, sty=0;
+  game.deathmatch=FALSE, game.players=2;
   sel_x=0, sel_y=0, updown_mnu=NULL, game.mode=MAP;
 
   if (!reset_mouse())

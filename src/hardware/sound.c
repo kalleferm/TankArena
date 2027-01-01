@@ -76,17 +76,20 @@ void create_sound_absolute(int x, int y, int sample)
     return;
 
   /* Online each player has its own computer, and hears what is near its
-     own tank: player 2 here, player 1 on the other side */
+     own tank */
 
   if (online_split && wav[sample].dat != NULL)
   {
     freq = 900+rnd(200);
 
-    if (game.tk[1]!=NULL && (vol = volume_at(distance(x-game.tk[1]->x, y-game.tk[1]->y))) > 32)
-      play_sample(wav[sample].dat, vol, 128, freq, FALSE);
-
-    if (game.tk[0]!=NULL && (vol = volume_at(distance(x-game.tk[0]->x, y-game.tk[0]->y))) > 32)
-      ta_online_sound(sample, vol, 128, freq);
+    for (d = 0; d < num_views(); d++)
+      if (game.tk[d]!=NULL && (vol = volume_at(distance(x-game.tk[d]->x, y-game.tk[d]->y))) > 32)
+      {
+	if (d == local_view)
+	  play_sample(wav[sample].dat, vol, 128, freq, FALSE);
+	else
+	  ta_online_sound(d, sample, vol, 128, freq);
+      }
 
     return;
   }
@@ -133,7 +136,7 @@ void create_sound_absolute(int x, int y, int sample)
       freq = 900+rnd(200);
 
       play_sample(wav[sample].dat, vol, pan, freq, FALSE);
-      ta_online_sound(sample, vol, pan, freq);
+      ta_online_sound(-1, sample, vol, pan, freq);
     }
   }
 }

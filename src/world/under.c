@@ -6,29 +6,47 @@
 #include <sys/segments.h>
 #include <sys/farptr.h>
 
-static int start_x[2], start_y[2], rewrite[2];
+static int start_x[MAX_PLAYERS], start_y[MAX_PLAYERS], rewrite[MAX_PLAYERS];
 
 static inline int in_window(int sx, int sy, int x, int y)
 { return(x>sx-b_size && x<sx+buf_x && y>sy-b_size && y<sy+buf_y);
 }
 
 void clear_layers(void)
-{ rewrite[0]=TRUE;
-  rewrite[1]=TRUE;
+{ int i;
+
+  for (i=0; i<MAX_PLAYERS; i++)
+   rewrite[i]=TRUE;
 }
 
-/* In an online game there is no split screen: this computer shows the
-   view of player 2 and the view of player 1 is sent to the other side,
-   both as large as the screen.
+/* The number of views that are made of the world: one for every player */
+
+int num_views(void)
+{ if (game.mode==SINGLE) return(1);
+
+  return(game.deathmatch? game.players:2);
+}
+
+/* In an online game there is no split screen: every view is as large as
+   the screen. This computer shows one of them (local_view) and the others
+   are sent to the players that joined. In a two player game that is the
+   view of player 2, in a deathmatch that of the first player. local_view
+   is -1 for the normal game with the split screen.
 */
 
-int online_split = FALSE;
+int online_split = FALSE, local_view = -1;
 
 void compute_window_size(void)
 {
   int nw;
 
-  online_split = game.mode!=SINGLE && game.mode!=MAP && ta_online_connected();
+  if (game.deathmatch)
+    online_split = TRUE, local_view = 0;
+  else
+  {
+    online_split = game.mode!=SINGLE && game.mode!=MAP && ta_online_start(FALSE) > 0;
+    local_view = online_split? 1:-1;
+  }
 
   nw = game.mode==SINGLE || online_split? 1:2;
 
@@ -54,7 +72,7 @@ void set_window_size(int x, int y)
 }
 
 void rewrite_block(int px, int py)
-{ int sx, sy, spx, spy, nx, ny, nw = game.mode==SINGLE? 1:2, tn, m;
+{ int sx, sy, spx, spy, nx, ny, nw = num_views(), tn, m;
 
   for (tn = 0; tn < nw; tn++)
    if (in_window(start_x[tn], start_y[tn], px*b_size, py*b_size))

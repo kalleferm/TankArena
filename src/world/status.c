@@ -44,6 +44,18 @@ static void write_arrow(objectstruct *o)
 
   p=game.tk[game.tn^1];
 
+  /* In a deathmatch: the nearest of the other players */
+
+  if (game.deathmatch)
+  { int i, d, best=MAX_LONG;
+
+    for (p=NULL, i=0; i<game.players; i++)
+     if (i!=game.tn && game.tk[i]!=NULL && game.tk[i]->d.tk.shield.armor>0 &&
+	 game.tk[i]->d.tk.invis.count==0 &&
+	 (d=distance2(game.tk[i]->x-o->x, game.tk[i]->y-o->y))<best)
+      best=d, p=game.tk[i];
+  }
+
   if (p==NULL || p->d.tk.invis.count!=0 || tnk.invis.count!=0)
    return;
 
@@ -185,6 +197,24 @@ void write_products(void)
   }
 }
 
+/* The score of a deathmatch: the kills of this player and of the leader */
+
+static void write_kills(void)
+{
+  extern int deathmatch_kills;
+  int i, best=0;
+
+  for (i=1; i<game.players; i++)
+   if (game.kills[i]>game.kills[best])
+    best=i;
+
+  b_write_text(buf_x/2-60, 2, cmap[15], "KILLS %d OF %d", game.kills[game.tn], deathmatch_kills);
+
+  if (best!=game.tn || game.kills[best]==0)
+   b_write_text(buf_x/2-60, 9, cmap[7], "LEADER: PLAYER %d, %d", best+1, game.kills[best]);
+   else b_write_text(buf_x/2-60, 9, cmap[7], "YOU ARE THE LEADER");
+}
+
 void write_status(objectstruct *o)
 {
   switch(game.mode)
@@ -213,7 +243,9 @@ void write_status(objectstruct *o)
      { write_bars(o);
        write_weapons(o);
 
-       if (game.flag_hunt)
+       if (game.deathmatch)
+	write_kills();
+       else if (game.flag_hunt)
 	write_flags(o);
 	else write_lives(o);
 
