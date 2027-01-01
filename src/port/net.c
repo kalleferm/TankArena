@@ -15,6 +15,8 @@
 
 #include "net.h"
 
+#define CONNECT_SECONDS	8	/* how long net_connect waits for an answer */
+
 #ifdef _WIN32
 
 #define WIN32_LEAN_AND_MEAN
@@ -26,6 +28,7 @@
 typedef SOCKET sockettype;
 
 #define would_block()	(WSAGetLastError() == WSAEWOULDBLOCK)
+#define connecting()	(WSAGetLastError() == WSAEWOULDBLOCK)
 #define sleep_a_bit()	Sleep(1)
 
 static int start(void)
@@ -111,6 +114,7 @@ void net_address(char *ip, int size)
 #include <netinet/tcp.h>
 #include <arpa/inet.h>
 #include <sys/socket.h>
+#include <sys/select.h>
 #include <netdb.h>
 
 typedef int sockettype;
@@ -118,6 +122,7 @@ typedef int sockettype;
 #define INVALID_SOCKET	(-1)
 #define closesocket(s)	close(s)
 #define would_block()	(errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)
+#define connecting()	(errno == EINPROGRESS || errno == EINTR)
 #define sleep_a_bit()	usleep(1000)
 
 static int start(void)
@@ -305,8 +310,29 @@ int net_connect(const char *host, int port)
     s = socket(a->ai_family, a->ai_socktype, a->ai_protocol);
     if (s == INVALID_SOCKET) continue;
 
+    /* Not blocking, so an address that doesn't answer costs some seconds
+       and not minutes */
+
+    no_blocking(s);
+
     if (connect(s, a->ai_addr, (int)a->ai_addrlen) == 0)
       break;
+
+    if (connecting())
+    {
+      fd_set set;
+      struct timeval tv;
+      int err = 0;
+      socklen_t len = sizeof(err);
+
+      FD_ZERO(&set);
+      FD_SET(s, &set);
+      tv.tv_sec = CONNECT_SECONDS, tv.tv_usec = 0;
+
+      if (select((int)s + 1, NULL, &set, NULL, &tv) > 0
+	  && getsockopt(s, SOL_SOCKET, SO_ERROR, (char *)&err, &len) == 0 && err == 0)
+	break;
+    }
 
     closesocket(s);
     s = INVALID_SOCKET;
@@ -316,8 +342,6 @@ int net_connect(const char *host, int port)
 
   if (s == INVALID_SOCKET)
     return(-1);
-
-  no_blocking(s);
 
   return((int)s);
 }

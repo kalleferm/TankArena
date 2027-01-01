@@ -56,6 +56,7 @@ void m13_xpixel(int x, int y, int color);
 void message(char *msg);
 void message_key(char *msg);
 int read_string(char *prompt, char *str, int maxlen);
+int read_address(char *prompt, char *str, int maxlen);
 void view_file(FILE *f, int start, int end);
 void display_picture(char *fn);
 

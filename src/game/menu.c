@@ -16,10 +16,20 @@ static void gamma_correction(void);
 static void music_vol(void);
 static void sound_vol(void);
 static void keys_info(void);
+static void multiplayer(void);
+static void host_game(void);
+static void stop_hosting(void);
+static void join_game(void);
 
 extern int gamcor;
 
 int ctrl[2]={0, 0}, lose=0, rnds=3, race_laps=3;
+
+char join_address[41]="";	/* the host that was joined last */
+
+static int leave_menu=FALSE;	/* set by a menu function: leave the menu it is in */
+
+#define MENU_REDRAW 0xfffe	/* not a key: the menu has to be written again */
 
 static int voltab[]={0, 85, 170, 255};
 
@@ -45,6 +55,7 @@ static char *loser[]={"Losers tank disabled",
 
 menustruct mm[]={{"MAIN MENU", NULL},
 		 {"Start new game", new_game},
+		 {"Multiplayer", multiplayer},
 		 {"Game options", game_options},
 		 {"Map editor", edit_map},
 		 {"Arena info", arena_info},
@@ -56,7 +67,20 @@ static menustruct ngame[]={{"SELECT GAME MODE", NULL},
 			   {"Player VS Player mode", dual_game},
 			   {"One player VS Computer mode", single_game},
 			   {"Two player VS Computer mode", dual_v_computer_game},
-			   {"Deathmatch (online, up to 8)", deathmatch_game},
+			   {"Leave this menu", NULL},
+			   {NULL, NULL}},
+
+		  multi[]={{"MULTIPLAYER", NULL},
+			   {"Host a game", host_game},
+			   {"Join a game", join_game},
+			   {"Leave this menu", NULL},
+			   {NULL, NULL}},
+
+		  lobby[]={{"HOST A GAME", NULL},
+			   {"Deathmatch", deathmatch_game},
+			   {"Player VS Player mode", dual_game},
+			   {"Two player VS Computer mode", dual_v_computer_game},
+			   {"Stop hosting", stop_hosting},
 			   {"Leave this menu", NULL},
 			   {NULL, NULL}},
 
@@ -71,6 +95,28 @@ static menustruct ngame[]={{"SELECT GAME MODE", NULL},
 			    {NULL, NULL}};
 
 /**************************** WRITE MENU **********************************/
+
+/* Wait for a key. The menus that show who has joined are written again
+   when somebody joins or leaves.
+*/
+
+static unsigned menu_key(menustruct *m)
+{ int n=ta_online_connected();
+  unsigned k;
+
+  for (;;)
+  { k=scan_key();
+
+    if (k==0xffff)
+    { if ((m==mm || m==lobby) && ta_online_connected()!=n)
+       return(MENU_REDRAW);
+
+      ta_idle();
+    }
+    else if ((k & 0x80)==0)
+     return(k);
+  }
+}
 
 void menu(menustruct *m)
 { int max, x0, y0, y, s=1, l;
@@ -110,15 +156,25 @@ void menu(menustruct *m)
       m13_write_text(160-strlen(str)*3, 190, 15, "%s", str);
     }
 
-    if (m==mm && ta_online_status()!=NULL)
+    if ((m==mm || m==lobby) && ta_online_status()!=NULL)
       m13_write_text(160-strlen(ta_online_status())*3, 182, 15, "%s", ta_online_status());
+
+    /* What the others have to enter to join */
+
+    if (m==lobby && ta_online_address()!=NULL)
+    { char str[120];
+
+      sprintf(str, "YOUR ADDRESS: %s", ta_online_address());
+      strupr(str);
+      m13_write_text(160-strlen(str)*3, 190, 15, "%s", str);
+    }
 
     do
     {
       for (y=1; y<max; y++)
 	textout_centre(screen, big_font, m[y].string, 160, y0+11+y*big_height, s==y? FNT_HIGH:FNT_NORM);
 
-      k=wait_key();
+      k=menu_key(m);
 
       switch(k)
       { case RKEY_UP:
@@ -134,12 +190,18 @@ void menu(menustruct *m)
 	case RKEY_ENTER:
 	 if (m[s].funct==NULL) return;
 	 m[s].funct();
+
+	 if (leave_menu)
+	 { leave_menu=FALSE;
+	   return;
+	 }
+
 	 break;
 
 	case RKEY_ESC:
 	 return;
       }
-    } while(k!=RKEY_ENTER);
+    } while(k!=RKEY_ENTER && k!=MENU_REDRAW);
   }
 }
 
@@ -203,6 +265,66 @@ static void music_vol(void)
 
 static void new_game(void)
 { menu(ngame);
+}
+
+/**************************** MULTIPLAYER *********************************/
+
+/* A host sees the menu to start a game, until it stops being one */
+
+static void multiplayer(void)
+{ if (ta_online_hosting())
+  { menu(lobby);
+
+    if (ta_online_hosting())
+     return;
+  }
+
+  menu(multi);
+}
+
+static void host_game(void)
+{ if (!ta_online_host(NULL))
+  { message_key("UNABLE TO HOST A GAME: THE PORT IS IN USE");
+    return;
+  }
+
+  menu(lobby);
+
+  /* Still a host: back to the main menu, where it says so */
+
+  leave_menu=ta_online_hosting();
+}
+
+static void stop_hosting(void)
+{ ta_online_unhost();
+  leave_menu=TRUE;
+}
+
+/* Show what the host sends and send it the controls, until ESC */
+
+static void join_game(void)
+{ char str[80];
+  int result;
+
+  if (!read_address("HOST: ", join_address, 40) || join_address[0]==0)
+   return;
+
+  sprintf(str, "CONNECTING TO %s...", join_address);
+  message(str);
+  ta_poll();
+
+  result=ta_online_join(join_address);
+
+  set_black();
+  set_gfx_mode(GFX_VGA, 320, 200, 0, 0);
+  clear_key_buffer();
+
+  if (result==ONLINE_NO_CONNECTION)
+   message_key("UNABLE TO CONNECT TO THE HOST");
+  else if (result==ONLINE_LOST)
+   message_key("THE CONNECTION WITH THE HOST IS LOST");
+
+  clear(screen);
 }
 
 /**************************** INFO ***************************************/

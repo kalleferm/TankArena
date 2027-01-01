@@ -6,10 +6,11 @@ extern int pl_tanks[2], lose, rnds, max_effects, max_parts, grab_no;
 extern int gamcor, victory_count, race_laps, show_radar, deathmatch_kills;
 extern char single_code[], dual_v_computer_code[], dual_map_name[];
 extern char edit_map_name[];
+extern char join_address[];
 
 static struct
 { char *name;
-  enum {DEC_LONG, STRING, HEX_LONG} type;
+  enum {DEC_LONG, STRING, HEX_LONG, ADDRESS} type;
   void *dest;
 } cfg[]={
 	 {"graph_drv", DEC_LONG, &graph_drv},
@@ -31,6 +32,7 @@ static struct
 	 {"deathmatch_kills", DEC_LONG, &deathmatch_kills},
 	 {"dual_map_name", STRING, &dual_map_name},
 	 {"edit_map_name", STRING, &edit_map_name},
+	 {"join_address", ADDRESS, &join_address},
 	 {"single_code", STRING, &single_code},
 	 {"dual_v_computer_code", STRING, &dual_v_computer_code},
 	 {"pl1_contr", DEC_LONG, &key_or_joy[0]},
@@ -97,6 +99,17 @@ void read_settings(void)
 	    snprintf((char *)cfg[i].dest, 21, "%s", str);
 	}
 	break;
+
+      case ADDRESS:
+	{
+	  /* char[41] */
+
+	  const char *str = get_config_string("tank", cfg[i].name, (char *)cfg[i].dest);
+
+	  if (str != (char *)cfg[i].dest)
+	    snprintf((char *)cfg[i].dest, 41, "%s", str);
+	}
+	break;
     }
   }
 }
@@ -118,6 +131,7 @@ void save_settings(void)
         break;
 
       case STRING:
+      case ADDRESS:
 	set_config_string("tank", cfg[i].name, (char *)cfg[i].dest);
 	break;
     }

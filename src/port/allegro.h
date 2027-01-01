@@ -113,8 +113,17 @@ int ta_phone_aim(int player, int *x, int *y);
 
 /****************************** ONLINE GAME ********************************/
 
-void ta_online_host(const char *option);
-void ta_online_join(const char *option);
+int ta_online_host(const char *option);
+void ta_online_unhost(void);
+int ta_online_hosting(void);
+const char *ta_online_address(void);
+int ta_online_join(const char *option);
+
+#define ONLINE_LEFT		0	/* what ta_online_join returns: left with ESC */
+#define ONLINE_NO_CONNECTION	1
+#define ONLINE_LOST		2
+
+int ta_key_char(void);
 void ta_online_poll(void);
 int ta_online_connected(void);
 const char *ta_online_status(void);

@@ -41,6 +41,8 @@ void m3_render(BITMAP *b);
 #define KEY_BUFFER_SIZE 64
 
 static unsigned key_buffer[KEY_BUFFER_SIZE];
+static char key_chars[KEY_BUFFER_SIZE];	/* what the key types on this keyboard, or 0 */
+static int last_char = 0;
 static int key_start, key_end;
 
 static unsigned translate_key(SDL_Scancode s)
@@ -138,20 +140,30 @@ static unsigned translate_key(SDL_Scancode s)
   }
 }
 
-static void store_key(unsigned k)
+static void store_key(unsigned k, int ch)
 {
   int next = (key_end + 1) % KEY_BUFFER_SIZE;
 
   if (next != key_start)
   {
     key_buffer[key_end] = k;
+    key_chars[key_end] = (char)ch;
     key_end = next;
   }
 }
 
 void ta_store_key(unsigned k)
 {
-  store_key(k);
+  store_key(k, 0);
+}
+
+/* The character that the key that scan_key or wait_key returned last types
+   with the keyboard layout of this computer, 0 when that is not known.
+*/
+
+int ta_key_char(void)
+{
+  return(last_char);
 }
 
 int init_keyboard(void)
@@ -175,6 +187,7 @@ unsigned scan_key(void)
     return(0xffff);
 
   k = key_buffer[key_start];
+  last_char = key_chars[key_start];
   key_start = (key_start + 1) % KEY_BUFFER_SIZE;
 
   return(k);
@@ -549,11 +562,11 @@ static void run_test_script(void)
     k = strtoul(test_arg, NULL, 16);
 
     if (strcmp(test_command, "key") == 0)
-      store_key(k), store_key(k | 0x80);
+      store_key(k, 0), store_key(k | 0x80, 0);
     else if (strcmp(test_command, "down") == 0)
-      store_key(k);
+      store_key(k, 0);
     else if (strcmp(test_command, "up") == 0)
-      store_key(k | 0x80);
+      store_key(k | 0x80, 0);
     else if (strcmp(test_command, "shot") == 0)
     {
       get_palette(p);
@@ -590,12 +603,16 @@ void ta_poll(void)
 	    SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
 	}
 	else if ((k = translate_key(e.key.scancode)) != 0)
-	  store_key(k);
+	{
+	  SDL_Keycode c = SDL_GetKeyFromScancode(e.key.scancode, e.key.mod, false);
+
+	  store_key(k, c >= 32 && c < 127? (int)c : 0);
+	}
 	break;
 
       case SDL_EVENT_KEY_UP:
 	if ((k = translate_key(e.key.scancode)) != 0)
-	  store_key(k | 0x80);
+	  store_key(k | 0x80, 0);
 	break;
 
       case SDL_EVENT_JOYSTICK_ADDED:

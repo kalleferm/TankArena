@@ -576,9 +576,12 @@ static void no_peers(void)
 
 /* option: nothing or a port number */
 
-void ta_online_host(const char *option)
+int ta_online_host(const char *option)
 {
   char ip[40];
+
+  if (host)
+    return(TRUE);
 
   no_peers();
 
@@ -590,7 +593,7 @@ void ta_online_host(const char *option)
   if (server < 0)
   {
     printf("Online game: unable to listen on port %d.\n\n", port);
-    return;
+    return(FALSE);
   }
 
   host = TRUE;
@@ -600,6 +603,38 @@ void ta_online_host(const char *option)
 
   printf("Online game: waiting for other players on port %d.\n"
 	 "On your own network the address to join is %s.\n\n", port, address);
+
+  return(TRUE);
+}
+
+/* Stop being a host: everybody that joined is disconnected */
+
+void ta_online_unhost(void)
+{
+  int i;
+
+  if (!host)
+    return;
+
+  for (i = 0; i < MAX_PEERS; i++)
+    disconnect(&peer[i]);
+
+  net_close(server);
+  server = -1, host = FALSE, deathmatch = FALSE;
+
+  printf("Online game: stopped.\n");
+}
+
+int ta_online_hosting(void)
+{
+  return(host);
+}
+
+/* The address of this host on its own network, with the port */
+
+const char *ta_online_address(void)
+{
+  return(host? address : NULL);
 }
 
 /* The number of players that joined */
@@ -763,16 +798,17 @@ void ta_online_sound(int slot, int sample, int vol, int pan, int freq)
    behind it if that is not the default.
 */
 
-void ta_online_join(const char *option)
+int ta_online_join(const char *option)
 {
   peertype *p = &peer[0];
   char name[80], *colon;
   unsigned char msg[2];
   unsigned k;
-  int i;
+  int i, joined_port = DEFAULT_PORT;
+
+  ta_online_unhost();
 
   no_peers();
-  joined = TRUE;
 
   snprintf(name, sizeof(name), "%s", option);
 
@@ -781,17 +817,19 @@ void ta_online_join(const char *option)
   if ((colon = strrchr(name, ':')) != NULL && strchr(name, ':') == colon)
   {
     *colon = 0;
-    if (atoi(colon + 1) > 0) port = atoi(colon + 1);
+    if (atoi(colon + 1) > 0) joined_port = atoi(colon + 1);
   }
 
-  printf("Online game: connecting to %s, port %d...\n", name, port);
+  printf("Online game: connecting to %s, port %d...\n", name, joined_port);
 
-  p->fd = net_connect(name, port);
+  p->fd = net_connect(name, joined_port);
 
   if (p->fd < 0)
-    error("Unable to connect to %s, port %d.\n", name, port);
+    return(ONLINE_NO_CONNECTION);
 
   printf("Connected. Your keys are those of player 2 (see -SETUP), ESC leaves the game.\n\n");
+
+  joined = TRUE;
 
   send_hello(p);
 
@@ -800,14 +838,18 @@ void ta_online_join(const char *option)
     receive(p);
 
     if (p->fd < 0)
-      error("The connection with the host is lost.\n");
+    {
+      joined = FALSE;
+      return(ONLINE_LOST);
+    }
 
     for (k = scan_key(); k != 0xffff; k = scan_key())
     {
       if (k == RKEY_ESC)
       {
 	disconnect(p);
-	exit(0);
+	joined = FALSE;
+	return(ONLINE_LEFT);
       }
 
       /* This side plays with the keys of player 2: the arrows etc. */

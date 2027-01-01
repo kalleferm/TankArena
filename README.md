@@ -77,23 +77,32 @@ without the option.
 ## Playing over the internet
 
 One player hosts, the others join, each with their own copy of the game (macOS and Windows
-can be mixed):
+can be mixed). It is all in "Multiplayer" in the main menu:
+
+- **Host a game** opens the port and shows the menu of the host. Below it is the address
+  for the others and how many have joined. From there the host starts a deathmatch,
+  "Player VS Player mode" or "Two player VS Computer mode". "Stop hosting" closes the port
+  and disconnects everybody; "Leave this menu" keeps the game open for others.
+- **Join a game** asks for the address of the host (`address` or `address:port`), and
+  remembers it for the next time. From then on you see the screen of the host, menus
+  included, until you press Esc.
+
+The same from the command line, to skip the menus:
 
 ```
 build/tank -HOST                    the host
 build/tank -JOIN=address            the other players
 ```
 
-The host runs the game and works the menus; the main menu says when the other player is
-connected. Start "Player VS Player mode" or "Two player VS Computer mode" as usual. There
+The host runs the game and works the menus. There
 is no split screen in an online game: each player sees the own tank on the whole screen.
 The host is player 2, the player that joined is player 1, and both play with the keys of
 player 2 on their own keyboard (the arrows, right Shift, ...). Esc on the joining side
-leaves the game.
+leaves the game of the host.
 
 ### Deathmatch
 
-"Deathmatch (online, up to 8)" in the menu of the host starts a game of everybody against
+"Deathmatch" in the menu of the host starts a game of everybody against
 everybody, with the host and all players that have joined at that moment (up to 7).
 Everybody drives the standard tank and sees the own tank on the whole screen. A tank that
 is destroyed comes back somewhere else in the map after a few seconds. A kill counts for
@@ -110,7 +119,7 @@ the screen points at the nearest one.
 The host must be reachable from the other side on TCP port 7777 (`-HOST=port` and
 `-JOIN=address:port` for another port):
 
-- on the same network: use the address the host prints when it starts;
+- on the same network: use the address below the menu of the host;
 - over the internet: forward TCP port 7777 on the router of the host to the computer of
   the host and give the other player your public address, or put both computers in the
   same VPN (Tailscale, NetBird, ZeroTier, ...) and use the VPN address of the host.

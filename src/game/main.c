@@ -145,7 +145,15 @@ int main(int argc, char **argv)
     init_sounds();
     set_volume(sound_volume, 0);
 
-    ta_online_join(online_join);
+    switch (ta_online_join(online_join))
+    { case ONLINE_NO_CONNECTION:
+       error("Unable to connect to %s.\n", online_join);
+
+      case ONLINE_LOST:
+       error("The connection with the host is lost.\n");
+    }
+
+    exit(0);
   }
 
   if (online_host!=NULL)

@@ -2,6 +2,7 @@
 
 #include <tank.h>
 #include <string.h>
+#include <ctype.h>
 
 unsigned wait_yesno(void)
 { unsigned k;
@@ -38,12 +39,16 @@ void message_key(char *msg)
   clear(screen);
 }
 
-int read_string(char *prompt, char *str, int maxlen)
+/* address: also take the other characters of a network address, and take
+   what the key types on this keyboard when that is known.
+*/
+
+static int read_text(char *prompt, char *str, int maxlen, int address)
 { static unsigned char qwerty[]="QWERTYUIOP", asdf[]="ASDFGHJKL", zxcv[]="ZXCVBNM";
   static unsigned char numbers[]="1234567890";
 
-  char string[40];
-  int l, x, p;
+  char string[64];
+  int l, x, p, c;
   unsigned k;
 
   strcpy(string, str);
@@ -67,7 +72,15 @@ int read_string(char *prompt, char *str, int maxlen)
 
     if (k==RKEY_BS && p>0) p--;
 
-    if (p<maxlen)
+    c=address? toupper(ta_key_char()):0;
+
+    if (p<maxlen && c!=0)
+    { if ((c>='A' && c<='Z') || (c>='0' && c<='9') || c=='.' || c==':' || c=='-')
+       string[p]=c, p++;
+    }
+    else if (p<maxlen && address && (k==52 || k==39 || k==RKEY_MIN))
+     string[p]=k==52? '.':k==39? ':':'-', p++;
+    else if (p<maxlen)
     { if (k>15 && k<26) string[p]=qwerty[k-16], p++;
       else if (k>29 && k<39) string[p]=asdf[k-30], p++;
       else if (k>43 && k<51) string[p]=zxcv[k-44], p++;
@@ -85,6 +98,14 @@ int read_string(char *prompt, char *str, int maxlen)
   clear(screen);
 
   return(k==RKEY_ENTER);
+}
+
+int read_string(char *prompt, char *str, int maxlen)
+{ return(read_text(prompt, str, maxlen, FALSE));
+}
+
+int read_address(char *prompt, char *str, int maxlen)
+{ return(read_text(prompt, str, maxlen, TRUE));
 }
 
 #define num_black 11
